@@ -102,6 +102,10 @@ only NumPy. Install `.[dynamics]` for text rasterization or `.[visualization]`
 for plots and GIF export. The [runtime guide](docs/RUNTIME.md) explains update
 order, adapters, switches and the restoration boundary.
 
+## Keyboard recall listening study
+
+[Listen to the guided keyboard experiment](https://donaldtuttle.github.io/HME/keyboard-recall/) and compare HME with nearest neighbor on 960 unseen simulated performances. The page includes a direct MP3 download, per-phrase results, and the reproducible study. [Page source](demos/keyboard-recall/index.html)
+
 ## Interactive browser demo
 
 **[Open HME Plate live](https://donaldtuttle.github.io/HME/)**
