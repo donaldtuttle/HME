@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - "demos/hme-plate/**"
+      - "demos/keyboard-recall/**"
       - "hme_engine.py"
       - ".github/workflows/hme-plate.yml"
   pull_request:
     paths:
       - "demos/hme-plate/**"
+      - "demos/keyboard-recall/**"
       - "hme_engine.py"
       - ".github/workflows/hme-plate.yml"
   workflow_dispatch:
@@ -45,6 +47,8 @@ jobs:
           npm run build
           npm run test:build
           npm run test:sites
+      - name: Include keyboard recall listening study
+        run: cp -R ../keyboard-recall dist/client/keyboard-recall
       - name: Retain static demo and parity results
         uses: actions/upload-artifact@v4
         with:

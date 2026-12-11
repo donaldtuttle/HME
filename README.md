@@ -102,6 +102,12 @@ only NumPy. Install `.[dynamics]` for text rasterization or `.[visualization]`
 for plots and GIF export. The [runtime guide](docs/RUNTIME.md) explains update
 order, adapters, switches and the restoration boundary.
 
+## Keyboard recall listening study
+
+Two keyboard phrases share an opening and end on different notes. After eight varied practice takes per phrase, HME recalled the intended ending on 723 of 960 unseen simulated performances. Nearest neighbor recalled it on 823. [Listening page](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Guided MP3](demos/keyboard-recall/guided.mp3)
+
+Run `python examples/keyboard_recall.py` to replay the two cues in the MP3. The full experiment uses the same 960 cues across five practice conditions. [Experiment and reproduction commands](experiments/keyboard_recall_v1/) · [Runnable example](examples/keyboard_recall.py) · [Trial evidence](evidence/keyboard_recall_v1/) · [Tests](tests/test_keyboard_recall.py)
+
 ## Interactive browser demo
 
 **[Open HME Plate live](https://donaldtuttle.github.io/HME/)**
