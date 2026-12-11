@@ -41,6 +41,8 @@ jobs:
         working-directory: archive/v2.2
         run: |
           sha256sum --check SOURCE_PINS.sha256
+          # Render the archived glyph with the Pillow version used to record its hashes.
+          python -m pip install "Pillow==12.3.0"
           python -m pytest -q --junitxml=../../outputs/historical-tests.xml
           python integrations/sfd_to_hme_bridge.py --output outputs/sfd_hme_bridge.json
       - name: Retain results for this commit
