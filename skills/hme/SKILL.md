@@ -48,6 +48,15 @@ See the README HME-NN-3 section and the raw-vector report before running a retri
 
 ## Inspect or evaluate
 
+For keyboard recall v1, select the single best stored take. To isolate the grid,
+compare intact and cleared fields with the same records, cues, scoring and vote
+rule. Only the balanced varied condition includes that control. Report raw signed
+cosine separately. Count the 960 distinct cues once across the five conditions.
+
+For experimental readers, record every address, codebook and cache available at
+query time. Verify any claim of zero payload reads. Report record selection,
+payload reconstruction and citation-supported decisions separately.
+
 Pin the source, environment, dimensions, seeds, and input corpus. Run `python hme_engine.py --self-test`, `python -m pytest -q`, and the repository's `tests/hme_independent_audit.py --engine ./hme_engine.py` as applicable. Distinguish a historical saved report from a rerun.
 
 For comparisons, give all methods identical queries, preprocessing, positional information, and storage budgets, including cached vectors and patterns. Fit any probability calibration on separate data before evaluating held-out correctness.

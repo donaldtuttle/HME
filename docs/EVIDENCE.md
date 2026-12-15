@@ -2,6 +2,8 @@
 
 | Report | Tested implementation | Meaning |
 |---|---|---|
+| [Keyboard recall v1](../experiments/keyboard_recall_v1/README.md) · [Paired counts](DECEMBER_2026.md) | HME 3.1.0, storage source at `38b1686`, highest-scoring take at one position | Eight varied takes per phrase, 960 simulated cues. Intact grid 723 correct, cleared grid with records retained 791, raw signed cosine 823. The five practice conditions reuse the cues. |
+| [Meaningful overlap](../experiments/meaningful_overlap_v1/RECOVERY_REPORT.md) | HME-MO-1 development replay, 12 previously used validation datasets | After excluding the target, related items filled 25.055% of the top five slots with similarity placement and 25.104% with matched random placement. Confirmatory evaluation remains pending. |
 | [Raw-vector and Hann ablation](../experiments/raw_vector_baseline_v1/REPORT.md) | Unchanged pinned core; evaluator frozen at `7ef2789` after protocol `8a3f942` | Thirty seeds; default HME 42.21%, no-window HME 65.65%, experimental no-window signed HME 73.93%, raw signed NN 74.11% at sigma 1; all cells and raw predictions published |
 | [Public-API cross-check](../evidence/review_crosscheck_2026_09_25.json) | Registered HME-NN-3 first seed, verified after publication in a separate Python/NumPy environment | All 640 direct HME predictions and 128 scalar raw-cosine predictions match the published first-seed high-noise data; verification, not a new efficacy study |
 | [Conversation-memory development status](../experiments/conversation_memory_v1/STATUS.md) | New Ollama harness plus existing Stage 2 experimental readout | 128 active tests pass; no real-model or held-out conversation results; runtime registration remains pending |
