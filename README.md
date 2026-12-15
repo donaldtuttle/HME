@@ -106,6 +106,11 @@ order, adapters, switches and the restoration boundary.
 
 Two keyboard phrases share an opening and end on different notes. After eight varied practice takes per phrase, HME recalled the intended ending on 723 of 960 unseen simulated performances. Nearest neighbor recalled it on 823. [Listening page](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Guided MP3](demos/keyboard-recall/guided.mp3)
 
+What did the shared grid contribute? Keeping the same records and clearing the grid
+gave 791 correct endings. Compared with that control, the intact grid fixed 20
+misses and introduced 88. The [December evidence review](docs/DECEMBER_2026.md)
+shows how to check those counts and what the comparison can tell us.
+
 Run `python examples/keyboard_recall.py` to replay the two cues in the MP3. The full experiment uses the same 960 cues across five practice conditions. [Experiment and reproduction commands](experiments/keyboard_recall_v1/) · [Runnable example](examples/keyboard_recall.py) · [Trial evidence](evidence/keyboard_recall_v1/) · [Tests](tests/test_keyboard_recall.py)
 
 ## Interactive browser demo
