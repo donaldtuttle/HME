@@ -1,0 +1,17 @@
+cue,contrast,units,estimate,lo95,hi95
+noisy,real201-hme97,memories,103,102,104
+noisy,real97-hme97,memories,7,6,7
+noisy,real201-real97,memories,96,96,97
+noisy,real194-phase194,memories,12,11,13
+noisy,phase194-hme97,memories,85,84,86
+noisy,real194-real97,memories,90,89,90
+noisy,real201-real194,memories,6,6,7
+noisy,gap_removed,fraction,0.9320388349514563,0.9320388349514563,0.9411764705882353
+clean,real201-hme97,memories,112,111,112
+clean,real97-hme97,memories,1,0,1
+clean,real201-real97,memories,111,111,111
+clean,real194-phase194,memories,3,2,4
+clean,phase194-hme97,memories,101,100,102
+clean,real194-real97,memories,103,103,104
+clean,real201-real194,memories,8,7,8
+clean,gap_removed,fraction,0.9910714285714286,0.9910714285714286,1.0
