@@ -168,3 +168,20 @@ See [protocol](../experiments/reconstruction_v1/PROTOCOL.md), [report](../experi
 ## HME-REC-2: aligned banks and shift pooling
 
 See [protocol](../experiments/rec2_v1/PROTOCOL.md), [report](../experiments/rec2_v1/REPORT.md), [raw predictions](../experiments/rec2_v1/raw_records.jsonl.gz) and [results](../experiments/rec2_v1/results.json). The official run checks fresh canonical-origin visibility before evaluation. The primary comparison is an identity check against direct local moments, not an accuracy claim. The shift writer is experimental and is not the shipped engine.
+
+## Matched feature counts and ridge tuning
+
+The [16 December 2026 development study](../experiments/matched_features_v1/README.md)
+tested the aligned consolidation adapter at
+[6bd9f3f](https://github.com/donaldtuttle/HME/tree/6bd9f3f8637cd147513417c28ae089ace5be329b).
+On 128 fresh banks, noisy 64-bit recall held at or above 90% through 86
+memories for HME with 97 complex features, 93 for a 97-feature real control
+and 189 for a 201-feature real control. A second comparison matched 194 real
+columns and retained bytes. The product map reached 183 and the phase
+components reached 171. All items were written. The study uses synthetic
+associations and leaves release and identity benchmarks unchanged.
+
+See the [protocol and seeds](../experiments/matched_features_v1/PROTOCOL.md),
+[raw decisions](../experiments/matched_features_v1/evidence/decisions.bin.gz),
+[paired results](../experiments/matched_features_v1/evidence/paired.csv)
+and [replay commands](../experiments/matched_features_v1/README.md#reproduce-and-audit).

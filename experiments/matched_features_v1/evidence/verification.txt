@@ -1,0 +1,6 @@
+PASS  185 candidates, all grids, ranks, scores, hashes and locked choices
+PASS  1,332,000 tuning counts replayed on 32 banks
+PASS  288,000 compact records, coverage, multiplier lock and score bounds
+PASS  full replay of 128 banks, 144,000 sample-space solves
+PASS  41,472,000 decisions and corresponding bit counts
+PASS  288,000 prediction digests verified in 128 bank hashes

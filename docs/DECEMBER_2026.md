@@ -87,3 +87,16 @@ identify two overlapping musical performances.
 Add a result to the [evidence index](EVIDENCE.md) with its source revision,
 protocol, inputs or generation seeds, raw decisions, scoring rule and a replay
 command. Label retrospective rescoring and new trials separately.
+
+## December 16 addendum · What changed when the feature counts matched?
+
+In a separate [synthetic recall study](../experiments/matched_features_v1/README.md),
+each method wrote every key and value. We tuned one ridge multiplier per
+configuration on 32 banks and compared all five on 128 new banks. Reducing the
+real control from 201 to 97 features narrowed its lead over the 97-feature HME
+configuration from 103 to 7 memories at the 90% noisy recall threshold.
+
+The closest comparison in storage used 194 real columns per method and the
+same real decoder. The product features still led the phase components by
+12 memories. This result concerns the feature maps and readouts tested.
+No language model or KV cache was evaluated.

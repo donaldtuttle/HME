@@ -173,3 +173,12 @@ adapter's default, retained layout and checkpoint version, not any frozen
 REC-1/NN evaluator or the pinned engine. SAL-1 (salience), HOLO-1 (spread-domain damage), REC-3 (retained-byte
 reconstruction/quality), and CONT-1 (consequence-retention/continuity) remain
 study designs without preregistered efficacy outcomes.
+
+## Individual recall with transformed features
+
+The [matched feature study](../experiments/matched_features_v1/README.md)
+uses the same development adapter with an experimental phase map and a ridge
+readout. After consolidation the readout uses blocks of the recovered moment
+matrix. It has no lookup ledger and cannot list stored records. The study
+asks whether a cue recovers a random 64-bit value. This is separate from
+Step 0, the default identity API and the planned REC-3 study.
