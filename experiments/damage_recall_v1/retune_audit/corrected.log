@@ -1,0 +1,8 @@
+tuned raw log10 rho -2.0 tuning hits by rho [53771, 54573, 55319, 56004, 56700, 57274, 57804, 58254, 58710, 59028, 59235, 59396, 59476, 59467, 59355, 59109, 58824, 58350, 57789, 57084, 56152]
+tuned sphere log10 rho -2.0 tuning hits by rho [53557, 54373, 55118, 55834, 56542, 57175, 57686, 58122, 58499, 58797, 59056, 59219, 59285, 59278, 59166, 58951, 58645, 58191, 57526, 56813, 55884]
+170 raw@-2.05 91.017  raw tuned 91.144  centered@-2.05 90.746  centered tuned 90.854
+   centered tuned - raw tuned: -0.291 [-0.348, -0.232] points
+171 raw@-2.05 90.308  raw tuned 90.432  centered@-2.05 90.010  centered tuned 90.138
+   centered tuned - raw tuned: -0.294 [-0.356, -0.230] points
+172 raw@-2.05 89.522  raw tuned 89.642  centered@-2.05 89.205  centered tuned 89.336
+   centered tuned - raw tuned: -0.305 [-0.373, -0.241] points

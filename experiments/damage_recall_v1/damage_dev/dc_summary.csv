@@ -1,0 +1,13 @@
+arm,loss,mask,word_recall
+fft,5,keep_DC,0.92041015625
+fft,5,random,0.8736572265625
+fft,5,remove_DC,0.2681884765625
+fft,10,keep_DC,0.4237060546875
+fft,10,random,0.3829345703125
+fft,10,remove_DC,0.0732421875
+dc_aligned,5,keep_DC,0.842041015625
+dc_aligned,5,random,0.798095703125
+dc_aligned,5,remove_DC,0.2181396484375
+dc_aligned,10,keep_DC,0.2806396484375
+dc_aligned,10,random,0.254150390625
+dc_aligned,10,remove_DC,0.052734375

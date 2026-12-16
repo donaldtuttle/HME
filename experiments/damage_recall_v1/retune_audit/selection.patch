@@ -1,0 +1,25 @@
+--- retune.py
++++ retune_corrected.py
+@@ -21,10 +21,20 @@
+ if __name__ == "__main__":
+     with ProcessPoolExecutor(max_workers=4) as p:
+         tune = np.array(list(p.map(trial, range(7400000, 7400128), chunksize=4)))
+-        best = tune.sum((0, 2-1)).argmax(1)  # sum over banks and loads
+-        for a, m in enumerate(MODES): print("tuned", m, "log10 rho", J[best[a]]/100, "tuning hits by rho", tune.sum((0,1))[a].tolist())
++        # Axes are bank, mode, load, rho. Pool only banks and loads.
++        assert tune.shape == (128, len(MODES), len(LOADS), len(RHOS))
++        hits = tune.sum(axis=(0, 2))
++        assert hits.shape == (len(MODES), len(RHOS))
++        best = hits.argmax(axis=1)
++        for a, m in enumerate(MODES):
++            print("tuned", m, "log10 rho", J[best[a]]/100, "tuning hits by rho", hits[a].tolist())
+         with np.load(ST/"evidence"/"boundary.npz") as z: seeds = z["seeds"]
++        assert np.array_equal(seeds, np.arange(142530000, 142532048))
++        assert not np.intersect1d(np.arange(7400000,7400128),seeds).size
+         test = np.array(list(p.map(trial, seeds, chunksize=8)))
++    if os.environ.get('RETUNE_RECORD'):
++        np.savez_compressed(os.environ['RETUNE_RECORD'], tune=tune, test=test,
++                            seeds=seeds, grid=J, best=best, loads=LOADS, modes=MODES)
+     fixed = int(np.where(J == -205)[0][0]); rng = np.random.default_rng(3)
+     for b, n in enumerate(LOADS):
+         tot = len(seeds)*n

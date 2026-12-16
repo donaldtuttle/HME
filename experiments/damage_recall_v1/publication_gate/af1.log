@@ -1,0 +1,8 @@
+test_invalid_snapshot (__main__.TestReload.test_invalid_snapshot) ... ok
+test_round_trips_and_continuation (__main__.TestReload.test_round_trips_and_continuation) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.897s
+
+OK
+8 snapshots, 60416 scores identical, 4 resumed streams, 512 of 512 count-only bit flips rejected. No ledger.

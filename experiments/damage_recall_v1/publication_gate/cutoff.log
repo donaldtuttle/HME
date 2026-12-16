@@ -1,0 +1,23 @@
+16 banks 20.64
+32 banks 36.16
+48 banks 52.55
+64 banks 73.05
+80 banks 89.7
+96 banks 109.27
+112 banks 124.2
+128 banks 140.71
+Local zero cutoff versus archived mismatched bank-load-layout-loss rows: 0
+Bank-load-layout-loss rows changed under tolerance (words, bits): [4580 4638]
+packed 0 max loads 172 172
+load 172 old/tolerance percent [90.11627907 90.11627907]
+packed 1 max loads None None
+load 64 old/tolerance percent [22.8515625  31.49414062]
+load 172 old/tolerance percent [6.03197674 6.03197674]
+packed 5 max loads None None
+load 172 old/tolerance percent [0.00454215 0.00454215]
+field 0 max loads 172 172
+load 172 old/tolerance percent [90.11627907 90.11627907]
+field 1 max loads None None
+load 172 old/tolerance percent [2.92514535 2.92514535]
+field 5 max loads None None
+load 172 old/tolerance percent [0. 0.]
