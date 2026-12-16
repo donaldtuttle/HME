@@ -206,6 +206,8 @@ workload, raw signed-cosine NN remains the reference choice. See the
 
 ## Evidence and limitations
 
+[Equal-byte recall test](experiments/revised_write_v1/README.md#plain-lists-at-the-same-byte-limit) · Revised HME matched packed real ridge at 171 memories. A plain list with FP32 keys and packed signs recalled all 1,008 entries within the same byte limit.
+
 The registered [HME-REC-2 study](experiments/rec2_v1/REPORT.md) checks disjoint aligned blocks against ordinary per-block matrices, and checks an experimental shift writer against the biased autocorrelation. The released engine and its defaults are unchanged. Numbers and pass/fail live in the report, which was produced only after the protocol was public.
 
 The new [HME-REC-1 reconstruction study](experiments/reconstruction_v1/REPORT.md)
