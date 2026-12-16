@@ -14,7 +14,7 @@ $$
 F\gets F+uu^H+i\left[\mathcal L(zz^T,yz^T)+e_0e_0^T\right].
 $$
 
-The code calls the pinned FFT write for $uu^H$. It adds the second term directly in the physical layout. For each lower slot $(a,b)$ holding $t$, the physical additions are $it$ at $(a,-b\bmod129)$ and $i\bar t$ at $(b,-a\bmod129)$. The imaginary count at $(0,0)$ provides a consistency check. All increments use only the current pair. No item is admitted preferentially.
+The code calls the pinned FFT write for $uu^H$. The [complementary write](field.py) uses direct array indexing. It forms the two ordinary outer products without conjugation, packs their entries into fixed positions and adds the resulting array to the patch. Only the original term uses the FFT. For each lower slot $(a,b)$ holding $t$, the physical additions are $it$ at $(a,-b\bmod129)$ and $i\bar t$ at $(b,-a\bmod129)$. The imaginary count at $(0,0)$ provides a consistency check. All increments use only the current pair. No item is admitted preferentially.
 
 ## Why the two parts separate
 

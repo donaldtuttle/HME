@@ -1,4 +1,6 @@
-# HME revised write • 171 memories in one field
+# Revised HME matches packed real at 171 memories. A plain list recalls more.
+
+**A 266,304-byte field matched the packed real control at 171 memories. A plain list with FP32 keys and packed signs recalled all 1,008 entries within the same limit.** See the [list comparison](#plain-lists-at-the-same-byte-limit).
 
 **Passed the 171-memory target.** The prototype preserved both the old HME moment and the complementary products in one 129 × 129 complex128 field with the original 48-byte control. No ledger or separate per-bank statistics were retained. The revised field matched the packed real reference. The packed implementation used less memory and ran faster here.
 
@@ -40,9 +42,33 @@ The 95% intervals for the noisy rate at 171 in both sweeps included 90%. A separ
 
 Across the two sweeps and the follow-up the methods agreed on 25,933,824 complete-word decisions. SHA-256 digests of predicted sign bits matched bank by bank. Numerical real-valued scores need not be bit-identical. The largest difference against packed scores across the 80 spot checks across eight independent banks was under 1e-12. Every interval resamples whole banks 10,000 times with the same indices for paired comparisons. The independent unit is the bank.
 
+## Plain lists at the same byte limit
+
+**A plain list stored and recalled more associations on this task.** At the same 171-memory load, signed-cosine nearest-neighbor lookup recovered all 350,208 noisy queries across the 2,048 follow-up banks. Revised HME and packed real ridge each recovered [316,266 (90.31%)](evidence/boundary.json). At 256 memories on the 256 fresh banks, each list recovered 65,536 of 65,536 noisy words. The two ridge methods each recovered [1,808 (2.76%)](evidence/curves.csv).
+
+| Plain list format | Bytes per pair | Largest list within 266,304 bytes | Bytes used including count | Complete noisy words recovered at that load |
+|---|---:|---:|---:|---:|
+| FP64 keys and FP64 signs | 1,024 | 260 | 266,248 | 66,560 / 66,560 |
+| FP64 keys and bit-packed signs | 520 | 512 | 266,248 | 131,072 / 131,072 |
+| FP32 keys and bit-packed signs | 264 | 1,008 | 266,120 | 258,048 / 258,048 |
+
+Each row counts a 64-component key, a 64-sign value and one eight-byte counter per list. A packed word needs eight bytes because these values contain exactly 64 bits. No stored norms, candidate index or identifier are needed. Each list reached its storage limit with 100% clean and noisy recall. Those limits describe the formats. The experiment did not measure where cosine retrieval would fail given more storage.
+
+**Method.** This retrospective comparison reuses the [existing seeds and cues](PLAN.md) for both full-sweep cohorts at 171 and 256, and all three noisy loads in the separate threshold study. The extended test preserves the 256 original associations in each fresh bank, then appends 752 independent pairs and cues generated with seeds 152530000 through 152530255, using the same distribution. Each list reads its first 260, 512 or 1,008 items. These extended loads were tested only for lists. They are separate from the original field sweep.
+
+The list compares each query with every stored key using signed cosine in FP64 after reading the key at the stated precision. The first row wins an exact tie. It returns the selected stored word. The evaluator scores all 64 signs and records the smallest difference between the target cosine and the best competing cosine. That margin exceeded 0.33 even in the largest lists. Random directions with this small amount of noise are easy to distinguish. The lists keep individual pairs and scan them at query time. The field uses aggregate statistics without individual records. This result measures the cost of that restriction for the tested workload. It makes no claim about attention or language-model performance.
+
+[Source](list_control.py) · [All 39 measurements](evidence/plain_lists.csv) · [Regression tests](../../tests/test_revised_write_lists.py)
+
+From the repository root, the following command prints the comparison CSV without overwriting any tracked files.
+
+```bash
+python experiments/revised_write_v1/list_control.py
+```
+
 ## What changed
 
-The [derivation](DESIGN.md) gives the slot mapping and normal equations. The original aligned HME write produces a Hermitian matrix M after reversing the patch columns. The extension accumulates an additional anti-Hermitian term iS in the same physical cells. The ordinary Hermitian projection recovers M. The complementary projection recovers S and hence P and D. Learning from both the phase vector and its conjugate therefore has all necessary training statistics.
+The [derivation](DESIGN.md) gives the slot mapping and normal equations. **The complementary write uses direct array indexing.** The original FFT path updates the ordinary moment. The extension computes the extra products and writes them into fixed pairs of cells. The original aligned HME write produces a Hermitian matrix M after reversing the patch columns. The extension accumulates an additional anti-Hermitian term iS in the same physical cells. The ordinary Hermitian projection recovers M. The complementary projection recovers S and hence P and D. Learning from both the phase vector and its conjugate therefore has all necessary training statistics.
 
 The two old collision tests now separate. In the 171-key example, the ordinary projections of the two histories differ by only 3.10e-16 in relative norm, while the revised patches differ by 0.307. The revised field recovers every clean word in both histories. The second example confirms that a complementary Gram change of 4i also survives.
 
