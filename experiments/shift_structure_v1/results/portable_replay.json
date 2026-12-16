@@ -1,0 +1,55 @@
+{
+  "prediction_differences": 0,
+  "truth_differences": 0,
+  "decisions": 1253376,
+  "counts.csv_identical": true,
+  "storage.csv_identical": true,
+  "source": "study.py --no-timing without --source, independent of checkout",
+  "checks": {
+    "anonymous_pool_label_permutation_collision": true,
+    "disagreements": {
+      "field_fft_vs_plain_fft": 0,
+      "field_lag_vs_field_power": 0,
+      "field_lag_vs_plain_lag": 0,
+      "field_pos_vs_field_fft": 0,
+      "field_pos_vs_plain_raw": 0,
+      "field_power_vs_plain_power": 0
+    },
+    "distinct_origins": 17,
+    "distinct_pooled_states": 1,
+    "identical_query_targets": [
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -7,
+      -8
+    ],
+    "reflection_collision": true,
+    "shift_pairs_per_rule": 289,
+    "valid": true,
+    "worst_absolute_gaps": {
+      "fft_lags": 1.0658141036401503e-14,
+      "field_fft_vs_plain_fft": 5.467848396278896e-15,
+      "field_lag_vs_field_power": 9.992007221626409e-16,
+      "field_lag_vs_plain_lag": 6.661338147750939e-16,
+      "field_pos_vs_field_fft": 0,
+      "field_pos_vs_plain_raw": 5.467848396278896e-15,
+      "field_power_vs_plain_power": 6.661338147750939e-16,
+      "pool_vs_lags": 0,
+      "rank_one": 1.1102230246251565e-16,
+      "template_up_to_sign": 4.496403249731884e-15
+    }
+  }
+}
