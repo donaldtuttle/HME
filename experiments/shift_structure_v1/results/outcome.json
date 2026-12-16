@@ -1,0 +1,15 @@
+{
+  "any_win": false,
+  "decisions_checked": 1253376,
+  "input_hashes": {
+    "checks.json": "d4066fa8acb5afe7cfa16ac359118e8dad7548adaf2f789e778c31c26ed976b7",
+    "counts.csv": "17c2067dc7a8674503eecbaf03a0014b73e78c16d9ea5ec96dbaf51212031f36",
+    "decisions.npz": "4130ded07112ae58f264a40ad8d65c577cbd5d2017488a6ca2e64fe62e87453f",
+    "storage.csv": "9e7768131b772d0ba010c37e83f9888a6f34c27f86aefa9ccaaea697a722fcb6",
+    "timing.npz": "4b6fc2b6b6af5c2509887709ee9c1b08610f062253d25c7bf0df461fac13f905"
+  },
+  "latency_calls": 235008,
+  "primary_family": "independent",
+  "primary_sigma": 0.35,
+  "queries": 139264
+}

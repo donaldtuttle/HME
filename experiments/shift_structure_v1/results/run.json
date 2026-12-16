@@ -1,0 +1,60 @@
+{
+  "affinity": [
+    0
+  ],
+  "arms": [
+    "field_lag",
+    "plain_lag",
+    "field_power",
+    "plain_power",
+    "field_pos",
+    "plain_raw",
+    "field_fft",
+    "plain_fft",
+    "signed_fft"
+  ],
+  "budget": 266304,
+  "cpu": "",
+  "draw_start_utc": "2026-12-16T20:02:23.952558+00:00",
+  "families": [
+    "independent",
+    "reflection"
+  ],
+  "finish_utc": "2026-12-16T20:03:26.197004+00:00",
+  "lock": {
+    "HME-Shift-Protocol.md": "7fe71cae4af861fe9ff3b7db5a052da34395084aaff308d1dca2b778851e5806",
+    "analyze.py": "d1b3916d00587327a191221045e129966ccf6b4590ec48615458f2a1f3e5539a",
+    "replay.py": "1221cff9d28f72af5d7e20a76157417ddf09cf4a0aeb1d2232324f2aa0c4c42c",
+    "study.py": "a4186f4c975adabe9d7cc8b88d7ca2dbacc1944c58095ebd1b4a8da4232e35e2",
+    "test_study.py": "3f9cb8885f060603332f76777b2797c5c0dcc1a4257d4ceb6161631526f2128e"
+  },
+  "mode": "pinned writers",
+  "numpy": "2.3.5",
+  "pin": "dc37eac4de61ad6d57fb246d2a3c0f39afa50b22",
+  "pools": [
+    {
+      "architecture": "SkylakeX",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "threading_layer": "pthreads",
+      "user_api": "blas",
+      "version": "0.3.30"
+    }
+  ],
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "reference": {
+    "experiments/rec2_v1/evaluate.py": "d3fe1c47376570e89aa460c457deefaaa19131275acbebbce842040a7bb9d044",
+    "hme_engine.py": "080a20056c6c5c88e49c6307845277002ad2091a6a1d7dec66961317bc2c0167"
+  },
+  "sigmas": [
+    0.0,
+    0.35,
+    1.0,
+    2.0
+  ],
+  "start_utc": "2026-12-16T20:02:23.839776+00:00",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "timer": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+  "timing_start_utc": "2026-12-16T20:03:17.509756+00:00"
+}

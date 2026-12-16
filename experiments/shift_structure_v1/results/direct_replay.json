@@ -1,0 +1,28 @@
+{
+  "decisions_per_arm": 139264,
+  "arms": 9,
+  "truth_differences": 0,
+  "first_disagreement": null,
+  "decision_differences": {
+    "field_lag": 0,
+    "plain_lag": 0,
+    "field_power": 0,
+    "plain_power": 0,
+    "field_pos": 0,
+    "plain_raw": 0,
+    "field_fft": 0,
+    "plain_fft": 0,
+    "signed_fft": 0
+  },
+  "bank_condition_count_differences": {
+    "field_lag": 0,
+    "plain_lag": 0,
+    "field_power": 0,
+    "plain_power": 0,
+    "field_pos": 0,
+    "plain_raw": 0,
+    "field_fft": 0,
+    "plain_fft": 0,
+    "signed_fft": 0
+  }
+}

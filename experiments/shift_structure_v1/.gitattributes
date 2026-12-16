@@ -1,0 +1,3 @@
+# The frozen CSV files use CRLF. Keep the recorded bytes on every platform.
+results/*.csv -text
+results/*.npz binary

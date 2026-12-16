@@ -206,6 +206,8 @@ workload, raw signed-cosine NN remains the reference choice. See the
 
 ## Evidence and limitations
 
+[Shift study](experiments/shift_structure_v1/README.md) · HME and a conventional FFT matcher both recovered all 17,408 primary labels and shifts. With cached spectra, HME used 40.87 times as much storage at similar query speed.
+
 [Exploratory damage study](experiments/damage_recall_v1/README.md) · At 172 writes, only erasure-coded packed real kept at least 90% exact recall after 1% and 5% fixed cell loss within 266,304 bytes.
 
 [Equal-byte recall test](experiments/revised_write_v1/README.md#plain-lists-at-the-same-byte-limit) · Revised HME matched packed real ridge at 171 memories. A plain list with FP32 keys and packed signs recalled all 1,008 entries within the same byte limit.
