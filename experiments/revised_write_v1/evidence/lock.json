@@ -1,0 +1,38 @@
+{
+  "cues": [
+    "noisy",
+    "clean"
+  ],
+  "hashes": {
+    "PLAN.md": "cd6aac46d32fe5df543dd7aec90136fc69689eea0c5b6d2ec62e97c71572385c",
+    "benchmark.py": "3e4a656815f20feb3862e364d7ec745d5487fee6524ea29c76d33753ca55e171",
+    "field.py": "b89a515f3089ef9f7670126891ad17351b590c93c30806fb25533109771ba8e5"
+  },
+  "models": [
+    "revised",
+    "packed",
+    "original"
+  ],
+  "numpy": "2.3.5",
+  "old_rho": 0.007943282347242814,
+  "python": "3.12.16",
+  "rho": 0.008912509381337459,
+  "source": {
+    "hme_consolidation": "6daa108f59208c88c7b59e119cb66273cc8faa229a816a5f1e624776912340f0",
+    "hme_engine": "080a20056c6c5c88e49c6307845277002ad2091a6a1d7dec66961317bc2c0167"
+  },
+  "splits": [
+    [
+      "archive",
+      82530000,
+      128,
+      91823021
+    ],
+    [
+      "fresh",
+      102530000,
+      256,
+      91823023
+    ]
+  ]
+}
