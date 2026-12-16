@@ -1,0 +1,16 @@
+{
+  "banks": 2048,
+  "bootstrap": 91823024,
+  "loads": [
+    170,
+    171,
+    172
+  ],
+  "prior_lock": "9e885a33ae6af6e76742d9728a0af99003244fffcf9bf43ef78b7728d4d0e535",
+  "reason": "After the full sweeps the 171 intervals included 90 percent. Test once with fixed N and report independently.",
+  "seeds": [
+    142530000,
+    142532047
+  ],
+  "sha256": "74deda11aee0637e8cb1f7a61144ebb435340123d95c42bdec643d23b7024d47"
+}

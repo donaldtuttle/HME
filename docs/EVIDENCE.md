@@ -185,3 +185,22 @@ See the [protocol and seeds](../experiments/matched_features_v1/PROTOCOL.md),
 [raw decisions](../experiments/matched_features_v1/evidence/decisions.bin.gz),
 [paired results](../experiments/matched_features_v1/evidence/paired.csv)
 and [replay commands](../experiments/matched_features_v1/README.md#reproduce-and-audit).
+
+## Revised write and widely linear recall
+
+The [December 16 follow-up](../experiments/revised_write_v1/README.md)
+extends the aligned development adapter at
+[6bd9f3f](https://github.com/donaldtuttle/HME/tree/6bd9f3f8637cd147513417c28ae089ace5be329b)
+with an experimental writer. It tested 128 earlier banks and 256 fresh banks
+at every load from 32 to 256. Revised HME and the packed real reference
+both reached 171 memories at 90% exact noisy recall and 203 with clean cues.
+A [separate threshold check](../experiments/revised_write_v1/evidence/boundary.json)
+used 2,048 additional banks. The methods agreed on all 25,933,824 word
+decisions across those tests. The packed control was smaller and faster.
+
+See the [plan](../experiments/revised_write_v1/PLAN.md),
+[math](../experiments/revised_write_v1/DESIGN.md),
+[sweep results](../experiments/revised_write_v1/evidence/summary.csv)
+and [replay instructions](../experiments/revised_write_v1/README.md#reproduce-from-this-checkout).
+The experiment tests synthetic sign recall. It leaves the release, the
+original study, identity lookup and language-model evaluation unchanged.
