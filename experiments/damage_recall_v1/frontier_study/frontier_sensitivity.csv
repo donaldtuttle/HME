@@ -1,0 +1,10 @@
+arm,loss,low,median,high
+packed,0,171,172,172
+packed,1,113,115,115
+packed,5,73,75,75
+field,0,171,172,172
+field,1,114,114,116
+field,5,73,74,75
+field-minus-packed,0,0,0,0
+field-minus-packed,1,-1,0,2
+field-minus-packed,5,-2,-1,1

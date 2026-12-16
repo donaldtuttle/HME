@@ -206,6 +206,8 @@ workload, raw signed-cosine NN remains the reference choice. See the
 
 ## Evidence and limitations
 
+[Exploratory damage study](experiments/damage_recall_v1/README.md) · At 172 writes, only erasure-coded packed real kept at least 90% exact recall after 1% and 5% fixed cell loss within 266,304 bytes.
+
 [Equal-byte recall test](experiments/revised_write_v1/README.md#plain-lists-at-the-same-byte-limit) · Revised HME matched packed real ridge at 171 memories. A plain list with FP32 keys and packed signs recalled all 1,008 entries within the same byte limit.
 
 The registered [HME-REC-2 study](experiments/rec2_v1/REPORT.md) checks disjoint aligned blocks against ordinary per-block matrices, and checks an experimental shift writer against the biased autocorrelation. The released engine and its defaults are unchanged. Numbers and pass/fail live in the report, which was produced only after the protocol was public.

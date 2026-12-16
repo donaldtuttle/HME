@@ -1,0 +1,12 @@
+{
+  "status": "exploratory follow-up, no pooling or retuning",
+  "banks": 128,
+  "n": 64,
+  "random_loss_percent": [
+    0,
+    5,
+    10
+  ],
+  "hash": "c1659183599b9299a2df86471b762d829d7f17bc4b0b3a476b3e1fe42fa3c575",
+  "primary_script": "a8619c3050a410030b43393a25b09bdc28c66f8e88c612546d3eec5075354ff0"
+}
