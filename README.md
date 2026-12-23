@@ -62,6 +62,23 @@ print(memory.lineage.to_dict())
 
 Strings are also accepted. They map deterministically to random vectors using SHA-256; similar wording does not imply similar vectors. For semantic text retrieval, supply externally computed embeddings and evaluate the resulting system.
 
+## Optional three-write key/value memory
+
+Use `CorrectiveAssociations` when you want to edit the value attached to a numeric key. Each call to `write` reads the current prediction and applies three corrections to HME's consolidated FFT field, each at gain 0.35. It needs no validation cues. The existing `HMEEngine` example above continues to use ledger-ranked retrieval.
+
+```python
+from hme_associations import CorrectiveAssociations
+
+memory = CorrectiveAssociations(width=2)
+memory.write([1, 0], [1, -1])
+memory.write([1, 0], [-1, -1])  # revise the same key
+scores = memory.predict([1, 0])
+assert (scores < 0).all()
+assert memory.write_count == 6  # two edits, three physical writes each
+```
+
+Keys and values are equal-length real vectors. Keys are normalized internally and must be nonzero. An empty memory predicts zeros. `predict` returns continuous scores; for sign-word recall, decode scores ≥ 0 as +1. Edits to similar keys can change each other's predictions. The three-write rule was evaluated on immediate recall of synthetic 64-bit associations. Use `save(path)` and `CorrectiveAssociations.load(path)` to continue editing. Loading an existing native checkpoint assumes it was written with the same equal-width key/value layout, with Hann windowing and decay disabled.
+
 ## What runs
 
 | Component | Current implementation |
