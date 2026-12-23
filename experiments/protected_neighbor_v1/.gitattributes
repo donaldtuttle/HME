@@ -1,0 +1,3 @@
+# Preserve the published grid bytes and multipart replay archive on every platform.
+*.csv -text whitespace=cr-at-eol
+*.zip.00[1-3] binary

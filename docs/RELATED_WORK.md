@@ -31,6 +31,8 @@ Across 4,096 paired synthetic memory banks and 35 cosine similarities from 0.65 
 
 The observed cost first exceeded one percentage point at 0.81. At 0.82 the simultaneous lower confidence bound first cleared that prespecified threshold (1.21 points). The threshold describes this noise level, word length, and immediate-recall task. The full sweep used dense updates. Both FFT-field writers were audited on 32 banks per similarity, and every audited bit decision matched the dense result. The contribution is the measured cost of protecting one known neighbor under these conditions. The agreement with the dense control gives no evidence of an advantage specific to the FFT representation.
 
+The ordinary editor also recovered every clean probe of the other ten words across the grid. Under protection, clean recall on those words fell to 99.89% at cosine 0.82 and 55.84% at 0.99. Two companion studies varied the number of target bits changed (08) and the accuracy of the neighbor key supplied to the writer (09). Each used a fresh cohort with its own ordinary and exact-key controls. [Final paper, companion reports, protocols, and replay bundles](../experiments/protected_neighbor_v1/README.md)
+
 ### Primary sources
 
 - Yang Liu, Zhenwei Wang (equal contributors), Yijia Guo, Pengfei Wang, Chenjie Cao, Junta Wu, Penghao Zhao, Jinhao Zhang, Junran Peng, Tengfei Wang, Chunchao Guo, and Zhaoxiang Zhang (2026). [Delta3R: Delta Memory for Streaming 3D Reconstruction][delta3r].

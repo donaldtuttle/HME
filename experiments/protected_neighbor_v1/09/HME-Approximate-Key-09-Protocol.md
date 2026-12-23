@@ -1,0 +1,28 @@
+# HME Approximate Neighbor Key 09
+## Prospective private protocol • 23 December 2026
+
+### Question and comparisons
+
+How much exact recall does a neighbor-protecting edit preserve on the actual neighbor when the writer sees only an estimated key? What is the paired cost on the other ten words under clean and noisy recall? This is a distinct follow-up to Similarity 07 and Smaller Edits 08. Use a 32-bit revision, the workload in the original paper. This study varies a writer's knowledge, separately from the noise supplied to recall queries.
+
+### Frozen design
+
+Use 4,096 fresh independent synthetic banks, paired across all editors, true similarities and estimate qualities. Vary true target–neighbor cosine r = 0.65, 0.66, …, 0.99. Independently set the cosine between estimated and actual neighbor keys to c = 1, 0.999, 0.995, 0.99, 0.98, 0.95, 0.90, 0.80, 0.60, 0.00. The endpoints are an exact key and an orthogonal estimate; the latter is a stress condition, not a generic randomly guessed key. Each of 350 conditions starts from a newly fitted pre-edit map. Ordinary and exact-key editors provide concurrent anchors. Use one random error orientation per bank, paired across qualities and derived consistently across r.
+
+Save this protocol privately and lock the runner, scoring code, independent check and pinned engine before drawing one new 128-bit OS-random root. Each bank i uses NumPy Generator(PCG64(SeedSequence(root,spawn_key=(i,)))). Match archive 07 draw order: twelve normalized Gaussian 64-dimensional keys, twelve independent random 64-sign words, 32 distinct target coordinates via choice(64,32,replace=False), then four normalized Gaussian noise directions per key. Finally draw one independent standard Gaussian vector g of length 64. Set unit target k and true neighbor n = r k + sqrt(1−r²) v, where v is the original second direction orthogonalized against k and normalized. The other ten keys are unmodified. At each r use e = normalize(g − (g·n)n); set h = c n + sqrt(1−c²) e. This specifies isotropic angular error around n without clipping the realized target–estimate cosine t = k·h. Check degeneracies and nonfinite quantities; stop on failure without redrawing a bank.
+
+Initialize the minimum-norm linear map fitting the twelve true keys and words. Flip the selected 32 bits of the target. Perform three live residual corrections at gain 0.35 toward that one revised word. Ordinary writer uses k. The estimated-key writer uses u = (k − t h)/(1−t²), given k and h only. For c = 1 this is the exact-key protected writer. Do not give the editor the actual neighbor word, true key as a separate input, query noise, or estimated-key labels. All retrieval queries use the *actual* keys: one clean and four normalize(key + 0.25 × unit noise) probes per word. Require all 64 signs correct, scoring zero as positive. Use the revised word as post-edit truth on the target only.
+
+### Endpoints and uncertainty
+
+For every cell report pre-edit, ordinary and estimated-writer recall on target, actual neighbor and other ten, separately on clean and noisy cues. For the actual neighbor report loss against exact-key editing (exact minus estimated) and benefit against ordinary editing (estimated minus ordinary). Count noisy neighbor cues newly broken or repaired relative to their own pre-edit status. For the other ten report paired cost (ordinary minus estimated) and its change from exact-key cost. All recall differences are percentage points. Also retain achieved geometry and mean absolute response at the true neighbor |u·n|, to distinguish a constraint at h from actual protection at n.
+
+Use all 4,096 banks, with one or four actual-neighbor probes and ten or forty other-word probes per bank depending on cue type. Compute two-sided nominal 95% pointwise paired-bank percentile-bootstrap intervals on four contrasts in this order: actual-neighbor loss vs exact on clean, then noisy; other-ten cost vs ordinary on clean, then noisy. For each cell/contrast use 10,000 multinomial resamples of the empirical bank-level difference histogram, PCG64(SeedSequence(650899,spawn_key=(round(100r),round(1000c),metric_index))), inverted-CDF quantiles 0.025 and 0.975. Pointwise intervals do not establish simultaneous breakpoints or a universal acceptable estimate quality. Clean zero-event cells describe observed banks.
+
+Show the full grid; use r = 0.82, 0.95 and 0.99 as display anchors. Primary interpretation considers actual-neighbor recall and other-word costs together; do not identify a best editor without a declared relative value for the two outcomes. No fitting thresholds, interpolating, selecting seeds, early stopping or exclusions.
+
+### Verification and scope
+
+Use the archived HME field sources from 07. Verify initial clean mastery, score agreement at the clean target across writers, u·k = 1 and u·h = 0, and the specified r and c. Compare both actual FFT field implementations against the dense score calculation on banks 0–31 at all r and c (ordinary may be reused across identical c conditions). Require all audited bit decisions to match, geometry within 1e−12, and audited score discrepancies and clean estimated-key drift within 1e−9. Independently recompute clean outcomes from the three-write residual and true-key projections. Preserve source digests, root, per-bank counts, full grid, checks and replay instructions. Any technical repair must retain the original root and record the change. Withhold results on unresolved discrepancies.
+
+The error distribution is controlled and synthetic. This test does not estimate the accuracy of a learned key estimator or performance for repeated edits, other loads or other cue-noise distributions. This is a private freeze without external registration.
