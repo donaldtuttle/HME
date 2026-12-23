@@ -2,6 +2,7 @@
 
 | Report | Tested implementation | Meaning |
 |---|---|---|
+| [Local GPT-OSS 20B project corrections](../experiments/HME-CHAT-PERMISSION-01/published-results/report.md) · [Case scores](../experiments/HME-CHAT-PERMISSION-01/published-results/case-scores.csv) | Experimental protected edit on the HME 3.1.0 consolidated field and a plain record store, with shared write decisions and synthetic conversations | Both final answers correct in 2/12 cases with HME and 10/12 with records. Both stores recovered both facts with the original project keys in all 12 cases. |
 | [Protected-neighbor studies 07–09](../experiments/protected_neighbor_v1/README.md) | Three-write ordinary and protected editors, paired synthetic banks, audited dense and FFT readouts | 07 measured the cost to the ten unprotected words. In 08, even a one-bit edit cost 22.02 points of clean recall at cosine 0.99. In 09, a key estimate with cosine 0.99 to the actual neighbor preserved perfect clean neighbor recall but reduced noisy neighbor recall from 95.32% to 64.39% at target–neighbor cosine 0.99. |
 | [Shift structure](../experiments/shift_structure_v1/README.md) · [Cost comparison](../experiments/shift_structure_v1/results/cost_comparisons.csv) | Experimental REC-2B pooling and position-preserving HME patterns, one reference per labeled patch, with matched FFT controls | Pooling erased the reference origin. The cached position-preserving field and conventional absolute FFT matcher each recovered all 17,408 primary labels and shifts. The field used 242,608 bytes versus 5,936. No field met the cost rule. |
 | [Recall after cell loss](../experiments/damage_recall_v1/README.md) · [Measured limits](../experiments/damage_recall_v1/frontier_study/frontiers.csv) | Exploratory centered HME with an intercept, packed real and erasure-coded packed real | At 172 writes, HME and uncoded packed real failed the combined 90% exact-recall target. Coded packed real passed with 1% and 5% fixed whole-cell erasures and a protected header. The formal HOLO-1 study remains separate. |
@@ -19,7 +20,7 @@
 | [Earlier v3 retrieval audit](../evidence/hme_audit_v3.json) | `hme_engine.py` from v3.0 | Actual single-seed execution of the extracted core; not copied v2.2 measurements |
 | [Archived evidence](../archive/v2.2/evidence/) | v2.2 and its pinned historical protocols | Historical results, retained unchanged |
 
-The conversation-memory row is implementation validation, not an accuracy report.
+The HME-CM-1 conversation-memory development row is implementation validation, not an accuracy report.
 It must not be used as evidence that HME prevents forgetting or unsupported answers.
 
 The package and optional runtime are version 3.1.0. The memory component's

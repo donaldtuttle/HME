@@ -5,36 +5,35 @@
 ![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-2563EB)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-F59E0B)
 
-Two keyboard phrases start with C, E and D. One ends on a high G and the other on a low A.
-Can the timing of those first three notes help a program recall the right ending?
+HME is a Python research tool for studying a practical memory problem. Suppose the finish on the Atlas project changes to satin steel, while the similar Apollo project stays polished. Can a program update Atlas, leave Apollo alone, and give both answers when someone asks in different words?
 
-HME is an experimental Python library for studying how memory works with imperfect clues.
-It stores numeric data, such as the timing of a performance, as a pattern on a shared grid.
-It also keeps a separate record of each item. Clear the grid, keep the records and ask the
-same question again. You can then measure what the shared patterns contributed.
+## How it works
 
-[Listen to the keyboard study](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Try HME Plate in your browser](https://donaldtuttle.github.io/HME/) · [Run it locally](#quick-start) · [December research update](docs/DECEMBER_2026.md)
+The default engine turns a sequence of numbers into a pattern and adds it to a shared grid called the **field**. Many items can contribute to the same region. A separate **ledger** keeps each item's ID, processed values, pattern and position. When you ask for a match, the engine ranks the ledger entries using the clue, the requested position and each entry's agreement with the field. You can erase the field and ask again with exactly the same records. That lets you count which answers the shared pattern helped and which it hurt.
+
+The chatbot experiment used a different path. It stored the relationship between a project and its value in the field. To change Atlas, it made three small corrections in a direction chosen to preserve Apollo's response at its known key. To answer a question, it converted the wording into numbers, read the field and checked whether the result matched one of the allowed values. The comparison store used the same question to find the closest project record, then returned the value in that record. Both ran outside the language model. [Chatbot protocol](experiments/HME-CHAT-PERMISSION-01/PROTOCOL.md) · [Default engine details](#how-hme-chooses-a-match)
+
+[Listen to the keyboard study](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Try the field in your browser](https://donaldtuttle.github.io/HME/) · [Run HME locally](#quick-start)
 
 ## What the experiments tell us
 
-- **Remembering a correction in a chatbot.** In 12 scripted conversations, GPT-OSS 20B had to remember a project change and keep a similar project's fact straight. It answered both final questions correctly in **2 of 12 cases with HME** and **10 of 12 with plain records**. Both stores received the same write decisions. [Read the study and run it locally](experiments/HME-CHAT-PERMISSION-01/)
+| Question | What happened |
+|---|---|
+| Can a chatbot recall a correction and keep a similar fact straight? | In 12 scripted conversations, GPT-OSS 20B answered both final questions correctly in **2/12 with HME** and **10/12 with plain records**. Both stores received the same write decisions. [Study and launcher](experiments/HME-CHAT-PERMISSION-01/) |
+| Can an edit protect a nearby memory? | At a target–neighbor similarity of 0.82, the protected edit recovered the designated neighbor on **16,384/16,384 noisy probes**. The ordinary three-write edit recovered it on **0**. Errors on ten other memories rose from **16 to 2,236** across 163,840 probes. A conventional matrix matched every audited field decision. [Protected-edit studies](experiments/protected_neighbor_v1/) |
+| Does the default grid help identify a keyboard phrase? | On 960 simulated openings, HME chose the correct ending **723** times. Clearing the grid and keeping the same ledger raised that to **791**. Directly comparing the original inputs scored **823**. [Keyboard study](#keyboard-recall-listening-study) |
+| Can a field fill in missing measurements? | With half the values hidden in structured synthetic signals, the experimental field reduced error **81.47%** versus copying the closest example. A direct matrix reached the same error using less memory and time. [Reconstruction study](experiments/reconstruction_v1/REPORT.md) |
+| How much can a shared field remember? | A revised write raised noisy capacity from **86 to 171** associations at the study's 90% exact-recall threshold. A packed matrix also reached **171**. Under the same byte ceiling a list stored **1,008** pairs and recovered every noisy test word. The task used distinct random keys with modest noise. [Capacity and storage comparison](#recall-without-a-list-of-records) |
 
-- **Finding an item.** For the noisy numeric records tested here, start with ordinary nearest-neighbor
-  search. It compares the clue directly with each saved record. Adding the grid showed no
-  reliable improvement in these tests. In the [keyboard study](#keyboard-recall-listening-study),
-  the grid fixed 20 mistakes and caused 88.
-- **Filling in missing values.** With half the values hidden in structured synthetic signals, an
-  [experimental HME method](experiments/reconstruction_v1/REPORT.md) reduced reconstruction error
-  by **81.47%** compared with copying the closest example. A simpler calculation matched its accuracy
-  while using less memory and time.
-- **Recalling an association without keeping each record.** The [revised write](#recall-without-a-list-of-records)
-  roughly doubled the original field's noisy exact-recall capacity. An ordinary packed matrix
-  matched the revised field, and a plain list recalled more items at the same byte limit.
-  Separate [damage](#recall-after-damage) and [shift](#recognizing-a-pattern-and-finding-its-shift)
-  studies found no unique field advantage in their tested layouts.
-- **Remembering a conversation.** The [conversation study](experiments/conversation_memory_v1/STATUS.md)
-  has passed offline checks. Whether it helps a language model remember corrections or keep projects
-  separate remains open.
+**Where did the chatbot lose the correction?** After the last message, both stores returned the correct target and neighbor with the original project keys in all 12 cases. When asked the rephrased target question, HME returned the correct value twice. In the other ten cases its output matched no allowed value. Plain records returned the corrected value 11 times. HME needed all 64 output bits to identify a value. This pilot leaves open how much of the gap came from that exact-match rule and how much came from the way the question addressed the field. [Case scores](experiments/HME-CHAT-PERMISSION-01/published-results/case-scores.csv) · [Run report](experiments/HME-CHAT-PERMISSION-01/published-results/report.md)
+
+## What is distinctive about HME?
+
+Distributed memory, storing associations in a matrix, and adjusting a prediction by its error all have long research histories. Plate's holographic memory uses circular convolution to bind items. HME places transformed patterns on a grid. Its corrective writes use the Widrow–Hoff rule. Delta3R's work on streaming 3D reconstruction inspired the edit experiments, and AlphaEdit provides a precedent for choosing edit directions that preserve selected knowledge. [Research credits and primary papers](docs/RELATED_WORK.md)
+
+HME's contribution is a working implementation and a set of measurements that let you follow the consequences of a memory edit. For example, an update can preserve the exact project you meant to protect while making ten unrelated items harder to recover. An edited value can also remain accessible by its original key while an ordinary question fails to find it. Those are different failures with different fixes.
+
+For an application that must remember a named project's current specification, the local chatbot pilot favors plain records. For investigating how shared storage changes recall, HME lets you change one part at a time and inspect the effect. The published comparisons do not establish an overall ranking against production AI memory systems or a general advantage from the Fourier field. [Evidence by implementation](docs/EVIDENCE.md) · [December research update](docs/DECEMBER_2026.md)
 
 ## Quick start
 
