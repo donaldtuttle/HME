@@ -5,62 +5,112 @@
 ![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-2563EB)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-F59E0B)
 
-HME is a standalone experimental memory engine that combines **complex-valued pattern storage, an artifact ledger, and similarity-ranked retrieval**. It runs on Python and NumPy.
+Two keyboard phrases start with C, E and D. One ends on a high G and the other on a low A.
+Can the timing of those first three notes help a program recall the right ending?
 
-Use it to investigate how overlapping stored patterns, query noise, spatial cues, and retained item records affect recall. For example, store a set of numeric sensor signatures, query with a noisy signature, and inspect both the ranked matches and the contribution of each scoring component. Field-only and ledger-only ablations help identify what actually produced the match.
+HME is an experimental Python library for studying how memory works with imperfect clues.
+It stores numeric data, such as the timing of a performance, as a pattern on a shared grid.
+It also keeps a separate record of each item. Clear the grid, keep the records and ask the
+same question again. You can then measure what the shared patterns contributed.
 
-## What is this?
+[Listen to the keyboard study](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Try HME Plate in your browser](https://donaldtuttle.github.io/HME/) · [Run it locally](#quick-start) · [December research update](docs/DECEMBER_2026.md)
 
-An experimental memory component that stores numeric patterns in a shared field
-and keeps item records in a ledger.
+## What the experiments tell us
 
-## Why care?
-
-Suppose a sensor reading is noisy and you want to find the earlier reading it
-resembles. HME lets you inspect the ranked matches and ask which part of the
-memory produced them. Its value here is as an inspectable research workbench;
-the published comparisons do not establish a retrieval advantage over ordinary
-nearest-neighbor search.
-
-## Try this
-
-Run the numeric sensor example in [Quick start](#quick-start). Compare the
-returned artifact ID with the stored ID, then change the query values and
-inspect the score. The score ranks a match; it is not a probability that the
-answer is correct. For a visual introduction, open [HME Plate](https://donaldtuttle.github.io/HME/).
-
+- **Finding an item.** For the noisy numeric records tested here, start with ordinary nearest-neighbor
+  search. It compares the clue directly with each saved record. Adding the grid showed no
+  reliable improvement in these tests. In the [keyboard study](#keyboard-recall-listening-study),
+  the grid fixed 20 mistakes and caused 88.
+- **Filling in missing values.** With half the values hidden in structured synthetic signals, an
+  [experimental HME method](experiments/reconstruction_v1/REPORT.md) reduced reconstruction error
+  by **81.47%** compared with copying the closest example. A simpler calculation matched its accuracy
+  while using less memory and time.
+- **Recalling an association without keeping each record.** The [revised write](#recall-without-a-list-of-records)
+  roughly doubled the original field's noisy exact-recall capacity. An ordinary packed matrix
+  matched the revised field, and a plain list recalled more items at the same byte limit.
+  Separate [damage](#recall-after-damage) and [shift](#recognizing-a-pattern-and-finding-its-shift)
+  studies found no unique field advantage in their tested layouts.
+- **Remembering a conversation.** The [conversation study](experiments/conversation_memory_v1/STATUS.md)
+  has passed offline checks. Whether it helps a language model remember corrections or keep projects
+  separate remains open.
 
 ## Quick start
+
+You need Git and Python 3.10 or newer. The core uses NumPy. Choose the commands for your system
+and start in the directory where you want the `HME` folder.
+
+### Windows PowerShell
+
+Check that `py -3 --version` reports Python 3.10 or newer. If you use `python` instead of the
+`py` launcher, check `python --version` and use `python -m venv .venv` on the third line.
+
+```powershell
+git clone https://github.com/donaldtuttle/HME.git
+Set-Location HME
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m hme_engine --self-test
+```
+
+Running the environment's Python directly avoids activation scripts and changes to your
+PowerShell execution policy. For the example below, start Python with `.\.venv\Scripts\python.exe`.
+
+### Linux, macOS or WSL
 
 ```bash
 git clone https://github.com/donaldtuttle/HME.git
 cd HME
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-python -m pip install -e ".[test]"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
 hme --self-test
-python -m pytest -q
 ```
+
+Start Python with `python` in the activated environment. On either platform, the self-test should
+report `"status": "PASS"`. That checks basic operation. [Full regression checks](#running-the-tests)
+have additional requirements.
+
+### Which reading comes back?
+
+Paste this block into Python. Both readings go to the same location, so position gives neither
+an advantage. One reading peaks late and the other peaks early. Each query changes the values a little.
 
 ```python
 from hme_engine import HMEEngine
 
 memory = HMEEngine(memory_size=64, encoding_resolution=16)
-item = memory.encode_memory(
-    [0.1, 0.4, 0.9, 0.2],
-    position=(20, 22),
-    tag="sensor-reading-001",
-    metadata={"source": "sensor-A"},
-)
-result = memory.retrieve_memory(
-    (20, 22), query=[0.12, 0.39, 0.88, 0.21], top_k=1,
-)
-print(result.hits[0].artifact_id == item.artifact_id)
-print(result.relevance_score)  # Ranking score, not a probability
-print(memory.lineage.to_dict())
+position = (20, 22)
+late = memory.encode_memory([0.1, 0.4, 0.9, 0.2], position, tag="late")
+early = memory.encode_memory([0.2, 0.9, 0.4, 0.1], position, tag="early")
+labels = {late.artifact_id: "late", early.artifact_id: "early"}
+
+def compare(cue):
+    hits = memory.retrieve_memory(position, query=cue, top_k=2).hits
+    print(" > ".join(f"{labels[h.artifact_id]} ({h.final_score:.4f})" for h in hits))
+
+compare([0.12, 0.39, 0.88, 0.21])
+compare([0.21, 0.88, 0.39, 0.12])
 ```
 
-Strings are also accepted. They map deterministically to random vectors using SHA-256; similar wording does not imply similar vectors. For semantic text retrieval, supply externally computed embeddings and evaluate the resulting system.
+The best match appears first. Changing the clue reverses the order.
+
+```text
+late (0.9542) > early (0.8985)
+early (0.9542) > late (0.8985)
+```
+
+Now clear just the grid in this example and repeat the first query in the same session.
+
+```python
+memory.hme.clear(keep_records=True)
+compare([0.12, 0.39, 0.88, 0.21])
+```
+
+You should see `late (0.7661) > early (0.7104)`. Both scores fell, yet the same reading won.
+To judge whether the grid helps, check how often it changes a wrong answer to a right one,
+and how often it does the reverse.
+
+Type `exit()` to return to your shell before running the commands below.
 
 ## Optional three-write key/value memory
 
@@ -81,27 +131,381 @@ Keys and values are equal-length real vectors. Keys are normalized internally an
 
 The three corrections use the Widrow–Hoff delta rule. Yang Liu, Zhenwei Wang, and the Delta3R team’s work on updating memory during streaming 3D reconstruction prompted this experiment. In a separate HME sweep, an experimental edit protected one known neighbor by changing the direction of each correction. At cosine similarity 0.82, the neighbor still had 100% exact recall on noisy queries, while the other ten words lost 1.35 percentage points of recall relative to the three-write rule above. [Final paper, two companion reports, and replay bundles](experiments/protected_neighbor_v1/README.md) · [Research credits](docs/RELATED_WORK.md#protected-neighbor-similarity-sweep)
 
-## What runs
+## Keyboard recall listening study
 
-| Component | Current implementation |
-|---|---|
-| Encoding | Resample a numeric item, apply an optional Hann window, normalize, and construct a 2D pattern from an FFT spectral outer product |
-| Storage | Add a weighted pattern to a bounded patch of a complex-valued grid |
-| Ledger | Retain processed item vectors, patterns, hashes, positions, operation labels, and metadata, up to a configured record limit |
-| Retrieval | Rank retained items using spatial proximity, absolute normalized inner-product similarity, and pattern correlation with the stored field |
-| Reconstruction | Inverse FFT of a field window; a separate decoded vector is a weighted average of retained item vectors |
-| Lineage | Record insertion order and artifact metadata in an in-memory graph |
-| Optional salience | Write weighting, eligible-candidate reranking, and low-salience rejection; disabled by default; values supplied by the caller or the optional field runtime |
-| Optional field runtime | Evolving state, phase projection, state-derived write salience, phase-lock events, telemetry, lineage and animation |
-| Optional spatial dynamics | Seeded diffusion, damping, periodic drive, ablations and spectral signatures |
+[Listen to the guided MP3](demos/keyboard-recall/guided.mp3) or [open the listening page](https://donaldtuttle.github.io/HME/keyboard-recall/).
+Only the opening notes, including timing, duration and touch, went into the search.
+The experiment held back the final note for scoring and playback.
 
-The artifact ledger is necessary for exact identity retrieval. The graph is not cryptographically chained, and records can be evicted. See [Architecture](docs/ARCHITECTURE.md) for the algorithm and identity contract.
+After eight varied practice takes per phrase, each method chose one stored take for each new opening.
+The comparison method, **signed cosine**, looks for the most similar pattern of values
+while ignoring differences in overall scale.
 
-## Evolving fields
+| Method | Correct endings out of 960 |
+|---|---:|
+| HME with the grid intact | 723 |
+| HME with the grid cleared and the same records | 791 |
+| Nearest neighbor using signed cosine on the original inputs | 823 |
 
-Version 3.1 restores the numerical runtime removed during the 3.0 extraction,
-under plain names and through optional imports. Use `FieldRuntime` for field
-ticks, or `AgentRuntime` for symbol-driven ticks with explicit adapters:
+Across the same cues, the grid corrected 20 mistakes and caused 88, a net loss of 68 correct answers.
+Clearing the grid improved accuracy by **7.08 percentage points**. The exploratory 95% interval
+was +3.96 to +10.31 points across 24 simulated sessions. The comparison with nearest neighbor
+also changes how the inputs are processed and scored. Only the two HME rows isolate the grid.
+
+All five practice conditions reused the same 960 cues. The 4,800 rows include a grid-cleared
+comparison only for balanced, varied practice. The [December review](docs/DECEMBER_2026.md)
+shows how to count the wins and losses from the [original trials](evidence/keyboard_recall_v1/trials.csv).
+
+Run `python examples/keyboard_recall.py` in the activated environment or
+`.\.venv\Scripts\python.exe .\examples\keyboard_recall.py` in PowerShell to print the predictions
+for both examples in the recording. Use the MP3 for audio.
+
+[Study and reproduction steps](experiments/keyboard_recall_v1/) · [Example](examples/keyboard_recall.py) · [Evidence](evidence/keyboard_recall_v1/) · [Tests](tests/test_keyboard_recall.py)
+
+## How HME chooses a match
+
+HME resizes each sequence to a common length, optionally tapers the ends and normalizes it.
+It uses a fast Fourier transform (FFT) to build a two-dimensional pattern.
+It adds that pattern to one area of a grid of complex numbers called the **field**.
+Patterns can overlap. A separate list called the **ledger** keeps the item IDs, processed values, patterns, positions,
+hashes and metadata for a limited number of records.
+
+The default search checks every retained record. Three questions determine each record's base score.
+
+| Question | Weight |
+|---|---:|
+| How closely do the stored values match the clue? | 42% |
+| How close is the record to the requested position? | 38% |
+| How closely does its stored pattern match the grid at its location? | 20% |
+
+The last score stays fixed while the record and the grid stay fixed. Only the first score
+responds to a change in the query values. The optional importance settings can reorder
+eligible records or reject a match. They are off by default.
+
+- **Scores.** `relevance_score` reports the chosen record's base score. A `MATCH` only means
+  a record passed the threshold, which defaults to zero. Even an unrelated clue can return
+  a high score. Treat scores as rankings, never as probabilities.
+- **Text.** HME uses SHA-256 to turn exact strings into repeatable vectors. Similar wording can map to very
+  different numbers. For meaning-based search, supply and evaluate external text embeddings.
+- **Identity.** Exact IDs require the ledger. Removing old records can leave their patterns
+  in the field. The insertion history can outlive those records and has no tamper protection.
+- **Recovery.** The default `decoded_vector` is a weighted average of saved vectors. The `decoded_surface`
+  comes from an inverse FFT of a field window. The standard NPZ export omits data needed
+  for a complete restart. HME offers no production database guarantees.
+
+See [architecture](docs/ARCHITECTURE.md) for the formulas and [known limitations](docs/KNOWN_LIMITATIONS.md)
+for details on storage, scoring and reproducibility.
+
+## Evidence and limitations
+
+These studies use synthetic data. Results can change with the number of items, the kind of
+signal or the location of a record. The [evidence index](docs/EVIDENCE.md) identifies the
+version of HME used in each study. The December 16 experiments below are opt-in research
+implementations, not changes to HME 3.1.0 or its default field-plus-ledger retrieval.
+
+### Recall without a list of records
+
+Can a field remember which value goes with a clue after the individual records have been
+discarded? The December 16 studies wrote every pair of a random 64-number key and an independent
+64-bit value, then attempted to recover all 64 bits from a clean or noisy key. Any wrong
+bit made the whole answer wrong. The experimental readers use ridge regression (a fitted
+linear readout with a penalty to stabilize its weights), not the default search described above.
+The reported capacities refer to the largest continuous range of tested loads meeting a
+90% pooled exact-word recall threshold. They are not production memory limits.
+
+**What happens when the comparison uses similar feature counts?**
+The [matched-feature study](experiments/matched_features_v1/README.md) tuned each configuration
+on 32 banks of pairs, then evaluated on 128 disjoint banks.
+
+| Experimental representation | Retained bytes | Noisy capacity (95% bank interval) |
+|---|---:|---:|
+| Original HME phase readout, 97 complex features | 266,304 | 86 (86–87) |
+| 97 real product features | 87,696 | 93 (93–93) |
+| 201 real product features | 265,328 | 189 (189–190) |
+| Same 97 phases as 194 real components, real readout | 250,656 | 171 (170–172) |
+| 194 real product features, same real readout | 250,656 | 183 (182–183) |
+
+Reducing the real comparison from 201 to 97 feature entries narrowed its lead from 103
+memories to 7. This also changed the features and their tuned penalty, so feature count
+alone is not established as the cause. At the same 194 real columns, decoder and byte
+budget, the product map led the phase components by 12 memories (paired interval 11–13).
+These are properties of the tested feature maps, not evidence for or against all FFT methods.
+
+**Can the field retain the information missing from its original write?**
+The [revised-write study](experiments/revised_write_v1/README.md) added complementary products
+to previously unused degrees of freedom in the same 129 × 129 complex128 patch (266,304 bytes including its
+48-byte control). It kept the original moment readable and retained no list of individual
+records. The complementary write uses direct cell indexing, not an additional FFT operation.
+Old snapshots do not contain these products; obtaining the new result requires replaying
+the original associations through the opt-in writer.
+
+| Readout | Retained bytes | Noisy capacity | Clean capacity |
+|---|---:|---:|---:|
+| Original projection of the field | 266,304 | 86 | 102 |
+| Revised HME field | 266,304 | 171 | 203 |
+| Packed real ridge | 250,656 | 171 | 203 |
+
+The two full sweeps (128 prior and 256 fresh banks) found the same capacities. On 2,048
+additional banks, revised HME and packed real recovered exactly 316,266 of 350,208 noisy
+words at 171 memories (**90.31%**, 95% bank interval 90.19–90.42%) and 89.52% at 172
+(89.40–89.64%). They matched all 25,933,824 complete-word decisions across the sweeps
+and follow-up. This is decision parity under these encodings and solvers, not proof of
+identical floating-point scores or an FFT advantage.
+
+Packed real used 15,648 fewer retained bytes. In the study's paired CPU benchmark,
+writing 171 pairs took a median 290.61 ms for revised HME versus 56.91 ms for packed
+real; fitting once and scoring 171 noisy cues took 4.60 ms versus 2.30 ms.
+The retained-byte counts exclude temporary arrays and Python overhead; the field also
+preserves an older output moment that packed ridge does not store. See the
+[derivation](experiments/revised_write_v1/DESIGN.md) and [two-page report](experiments/revised_write_v1/report.pdf).
+
+Try the published snapshot from the repository root with NumPy installed:
+
+```bash
+python experiments/revised_write_v1/replay.py
+```
+
+The first fresh bank at 171 memories returns 154/171 noisy words and 171/171 clean
+words. That single example is not the average capacity result.
+
+**What if we simply keep every key and value?**
+The [equal-byte list comparison](experiments/revised_write_v1/README.md#plain-lists-at-the-same-byte-limit)
+used the same 266,304-byte ceiling. Each list scans stored keys using signed cosine
+and returns the selected word. The key contains 64 numbers and the value needs only
+eight bytes when its 64 signs are packed into bits.
+
+| Plain list format | Retained bytes including count | Entries at byte limit | Exact noisy words recovered |
+|---|---:|---:|---:|
+| FP64 keys and FP64 values | 266,248 | 260 | 66,560/66,560 |
+| FP64 keys and packed signs | 266,248 | 512 | 131,072/131,072 |
+| FP32 keys and packed signs | 266,120 | 1,008 | 258,048/258,048 |
+
+All three lists recovered 100% of noisy and clean words at their respective storage
+limits across 256 extended banks. At the common 171-memory load on the 2,048 follow-up
+banks, the list recovered 350,208/350,208 noisy queries. Revised HME and packed ridge
+each recovered 316,266/350,208. The list's smallest noisy cosine margin at 1,008
+exceeded 0.33. The largest list stopped because it ran out of bytes, not because
+retrieval failed. The field was not evaluated at those extended loads.
+The list retains individual associations; the field and ridge comparison aggregate
+them. The random keys and small amount of noise make this a favorable list task.
+This is a retrospective control plus an extension with new generated pairs, not a
+proof of universal list superiority or a list-versus-field latency comparison.
+
+### Recall after damage
+
+The [exploratory damage study](experiments/damage_recall_v1/README.md) tested a
+centered field with an unpenalized intercept (a bias term that restores the effect of
+the feature mean) and matching real statistics. The earlier apparent Fourier advantage
+under random cell loss reversed after centering: at 64 writes and 10% loss, Fourier
+minus packed recall moved from +10.93 to −13.78 percentage points. Centering changes
+more than one numerical property, so this does not isolate a single cause. The study
+withdraws the claim of intrinsic Fourier damage tolerance.
+
+The target was at least 90% exact 64-bit recall at 172 writes, both intact and
+after 1% and 5% fixed cell loss, using one unchanged decoder. On 128 development
+banks, uncoded centered HME and uncoded packed real with ridge each reached 172
+intact, but failed the joint target with damage. Some cutoff rules handled modest
+damage at lower loads; they did not pass the combined 172-write target. The centered
+field fit an intercept and count inside the same 266,304 bytes without a ledger.
+
+Within the same byte cap, the packed real control used 846 additional 16-byte
+erasure-code cells to repair detectable zeroed whole cells. It passed the combined
+target: 90.116% recall (95% bank interval 89.68–90.56%) at 172 on development banks
+with byte-exact repairs for the tested fixed losses. A separate 2,048-bank replay
+scored 90.186% (90.074–90.298%). The code assumes a protected header and detectable
+whole-cell erasures; it does not guarantee repair of partial writes, arbitrary nonzero
+corruption or header loss. Fixed 5% loss erased 832 cells; independent 5% loss
+exceeds the 846-cell budget in about 30.23% of snapshots. Under the study's
+independent-loss model, 4.57846% per cell gives 99.9% probability of complete repair,
+not 99.9% word accuracy.
+
+This is development evidence, not a formal HOLO-1 evaluation. The historical
+zero-eigenvalue cutoff was sensitive to solver versions; a separate tolerance check
+changed some scores but left capacity maxima and every 172-write result unchanged.
+The [study](experiments/damage_recall_v1/README.md) preserves both rules, the tuning
+correction, source-backed reload checks, and manual Linux/GCC replay instructions.
+
+### Recognizing a pattern and finding its shift
+
+The [FFT shift study](experiments/shift_structure_v1/README.md) asked two separate
+questions: can a reader identify a pattern when it moves, and can it recover the
+exact signed displacement? Each of eight labels had its own patch with one reference;
+there was no anonymous shared superposition to decode. The primary condition used
+128 banks of independent motifs, 17 legal query starts and noise 0.35.
+
+| Position-preserving reader | Correct label and shift | Retained bytes | Median query time |
+|---|---:|---:|---:|
+| Cached HME field | 17,408/17,408 | 242,608 | 21.05 µs |
+| Conventional absolute FFT matcher | 17,408/17,408 | 5,936 | 21.03 µs |
+
+The field used **40.87×** the retained bytes at similar speed. The paired time ratio
+was 1.002 (95% bank interval 0.996–1.009). Both cached readers score using the spectra;
+the HME cache makes its larger retained field unnecessary for these queries.
+The pooled REC-2B writer identified 17,407/17,408 patterns but erased the reference
+origin: its 5.882% joint/shift score came from always predicting zero, not from
+recovering displacement. Pooling also made reversal indistinguishable in the paired
+pattern control.
+
+No field met the privately frozen practical cost rule: at least 90% accuracy and
+a paired 95% lower bound on accuracy difference of at least −1 percentage point
+versus the best conventional control, plus at least 20% fewer bytes or lower query
+time with at most a 5% increase in the other measure against every qualifying control.
+The time gates use the upper endpoint of the paired latency-ratio interval. The protocol and code were frozen
+privately before drawing banks and published after evaluation. Perfect accuracy on
+these finite queries does not guarantee perfect population recall. Times are warm
+single-query CPU timings and do not include writes, loading or construction. Retained
+bytes exclude transient buffers and object overhead.
+
+The comparison is closed for these layouts and tasks. Larger loads, multidimensional
+or overlapping patterns and a separately specified binding hypothesis remain different
+questions. None of these December 16 studies measures transformer attention, KV-cache
+performance, language-model memory, or production recovery. They leave the released
+engine unchanged.
+
+### Reconstruction and placement
+
+**Can the grid fill in missing values?** [HME-REC-1](experiments/reconstruction_v1/REPORT.md)
+hid half the values in new signals with a known structure. The experimental grid reader
+reduced error by 81.47% versus copying the closest signal and 66.41% versus blending several.
+The paired 95% intervals were 80.27% to 82.56% and 64.34% to 68.38%, respectively.
+A simpler method stored the relationships between values directly in a matrix. Both scored
+0.031211 in normalized squared error (lower is better). The matrix was faster and smaller.
+
+**Does the calculation still work in separate areas of the grid?**
+[HME-REC-2](experiments/rec2_v1/REPORT.md) gave each method the correct area to read.
+Separate grid patches and direct matrices both scored 0.145563. An experimental way of
+shifting writes also reproduced the expected pattern of similarity at different offsets
+(biased autocorrelation). Choosing the area without help remains an open question.
+
+Both studies followed published plans and left the released engine unchanged. Neither
+establishes a reconstruction advantage specific to the FFT.
+
+**Does grouping similar items help?** [HME-MO-1](experiments/meaningful_overlap_v1/RECOVERY_REPORT.md)
+excluded the target and counted related items in the first five results. Related items filled
+25.055% of those slots with similar records placed together and 25.104% with random placement.
+Replaying 12 previously used datasets reproduced this development result. A separate
+confirmation study remains pending.
+
+## Raw-input retrieval check
+
+How often did the correct record rank first? The [HME-NN-3](experiments/raw_vector_baseline_v1/REPORT.md)
+protocol and evaluation code were public before testing. Each of 30 fixed random seeds produced
+128 records of 16 Gaussian values each at one location. All 120 planned combinations of seed
+and noise level ran. Higher σ means more noise.
+
+| Method | σ = 0.5 | σ = 1.0 |
+|---|---:|---:|
+| Direct signed cosine on the original values | 99.43% | 74.11% |
+| Default HME | 92.14% | 42.21% |
+| HME with the Hann window off | 99.01% | 65.65% |
+| Experimental signed HME with the window off | 99.32% | 73.93% |
+
+Two settings matter. The **Hann window** reduces the weight of values near the ends of a stored
+sequence. Default HME applies it only when writing. **Signed cosine** distinguishes a pattern from
+its opposite. Default HME takes the absolute value, so reversing the sign or global phase can
+give the same match.
+
+With the window off and signed scoring, HME trailed direct search by 0.18 percentage points
+at σ = 1.0 (95% interval −0.57 to +0.21). The study could not show that the
+methods were equivalent or that the experimental method was better.
+For this task, use direct signed cosine with the same record history as the reference.
+
+<details>
+<summary>How to turn off the window and interpret the controls</summary>
+
+```python
+from hme_engine import HMEConfig, HMEEngine
+
+memory = HMEEngine(hme_config=HMEConfig(use_hann_window=False))
+```
+
+This changes preprocessing only. Signed HME scoring remains experimental. At high noise,
+disabling the window closed 73.5% of the observed gap to raw cosine. This describes the size
+of the change without assigning a cause. Tapering queries too reduced accuracy to 28.78%.
+With the window off and the field erased, all rankings matched absolute cosine.
+
+You can switch the window off for your own runs. Changing the released default would require
+a versioned migration to preserve compatibility.
+See the [review response](docs/REVIEW_2026_09_25.md) and [evaluation plan](docs/EVALUATION_PLAN.md).
+
+</details>
+
+<details>
+<summary>Earlier retrieval studies, uncertainty and cost</summary>
+
+All three studies used plans published before testing. Each method kept the same record
+history. Direct search used the same processed values as HME. All runs finished as planned
+within the 4 MiB storage limit. Each main comparison used 128 records of 16 numbers each,
+the usual query settings and high noise (σ = 1). The layouts vary, so compare methods
+within each study. Differences below are percentage points, with paired 95% intervals
+across random seeds unless marked otherwise.
+
+- **[HME-NN-1](experiments/nn_baseline_v1/REPORT.md) · Does the grid help?**
+  At one location across 10 seeds, HME scored 47.73% and signed cosine scored 57.27%.
+  The difference was −9.53 points (−10.70 to −8.28). Clearing the field reproduced
+  absolute-cosine rankings. Adding the field back gained 0.70 points (−1.02 to +2.34).
+  That range includes a possible loss.
+- **[HME-NN-2A](experiments/sign_ablation_v1/REPORT.md) · Does the sign matter?**
+  Across 30 new seeds, changing only the sign rule raised HME from 44.01% to 53.80%,
+  a gain of 9.79 points (+8.85 to +10.73). Signed cosine scored 52.97%.
+  Signed HME's lead of 0.83 points had a 90% interval of +0.08 to +1.56.
+  The lower end ruled out a loss greater than one point under the study's rule
+  (noninferiority). The upper end exceeded +1, so the study could not show the two
+  methods were within one point of each other. The 95% interval (−0.05 to +1.69)
+  also leaves open which method is better. In a secondary test that applied the same window
+  to queries and records, direct search led by 1.33 points (+0.70 to +2.01).
+- **[HME-NN-2B](experiments/field_retrieval_v1/REPORT.md) · Can the clue guide the grid search?**
+  A [new reader](docs/FIELD_RETRIEVAL_DESIGN.md) used the clue to score each candidate's
+  patch. With 50% overlap between adjacent patches, signed cosine scored 52.03%, adding
+  the reader scored 50.29%, and the reader with only a position-to-ID map scored 24.04%.
+  The difference versus direct search was −1.74 points (−2.42 to −1.09). Thirty seeds covered five layouts,
+  four noise levels, two ways of processing inputs and a separate sign-reversal test.
+  Checks for isolated patches, shared positions, sign and caching all passed.
+
+NN-1 and NN-2B both required the entire interval to exceed a two-point gain. Neither
+cleared that bar. Under the study plan, the NN-2B result did not justify automatically starting an encoder redesign.
+
+| Study | HME storage compared with direct search | Median paired query time relative to direct search |
+|---|---:|---:|
+| NN-1, default | 4.48× | 68.9× |
+| NN-2A, signed | 834,232 vs 186,230 bytes | 70.4× |
+| NN-2B, combined | 9.34× with cache | 4.21× with cache, 29.35× without |
+
+These figures describe the test machine and the data retained by each method. In the
+first two studies HME also built decoded outputs. NN-2B timed only rankings and scores
+for every method. The reports include raw observations and reproduction commands.
+
+</details>
+
+## Browser demos and conversation studies
+
+- **[HME Plate](https://donaldtuttle.github.io/HME/)** runs the memory calculations in your browser.
+  Store a pattern, add noise and try removing the grid or the records. The [browser code](demos/hme-plate/README.md)
+  matched Python on [26 numeric cases](demos/hme-plate/verification.md) and passed automated
+  interaction tests. Desktop and mobile rendering still need visual checks. This demo runs
+  without a chatbot. Its own probe is separate from the studies and omits consolidation and SAL-1.
+- **[Decision Revision Bench](demos/decision-revision/README.md)** asks whether to keep, revise
+  or defer a decision after a fact changes, while leaving a second project alone.
+  [HME-CM-REV-1](experiments/decision_revision_v1/README.md) has 32 illustrative histories,
+  a rule-based solver and scoring that checks supporting evidence. Word matching stands in for
+  semantic search. The hybrid remains a placeholder (`MECHANISM_NOT_TESTED`). No model calls
+  or registered results exist for this design. [Try the walkthrough](experiments/decision_revision_v1/USER_GUIDE.md).
+- **[HME-CM-1](experiments/conversation_memory_v1/PROTOCOL.md)** is a separate synthetic
+  conversation study covering corrections, missing facts, project boundaries and resuming work.
+  It compares a summary plus the last four messages, search using full or shortened numeric
+  representations of each message, and the same shortened search with the HME grid reader.
+  The [local Ollama instructions](experiments/conversation_memory_v1/RUN_LOCAL.md) require
+  registering the model and runtime versions before evaluation. No real-model or held-out
+  results are available. This study runs independently of LongMemEval.
+
+## Optional experiments
+
+<details>
+<summary>How a changing field can affect later writes</summary>
+
+Version 3.1 restores the optional runtime. `FieldRuntime` advances the field one step
+at a time. `AgentRuntime` adds symbols and explicit adapters. The runtime can use the field
+state before each write to assign importance, called **salience**. A caller can also supply it.
 
 ```python
 from hme_engine import SalienceConfig
@@ -111,310 +515,111 @@ runtime = AgentRuntime(
     salience_config=SalienceConfig(influence_write_gain=True), seed=7,
 )
 tick = runtime.step_symbol("sensor-update", position=(20, 22))
-print(tick.meta.write_salience)  # Calculated from field state before the write
+print(tick.meta.write_salience)
 print(tick.meta.event_triggered)
 ```
 
-`hme_dynamics.FieldDynamics` restores spatial diffusion and the field-to-memory
-signature bridge. Run `python examples/runtime_demo.py` for an example using
-only NumPy. Install `.[dynamics]` for text rasterization or `.[visualization]`
-for plots and GIF export. The [runtime guide](docs/RUNTIME.md) explains update
-order, adapters, switches and the restoration boundary.
+Run `python examples/runtime_demo.py` with NumPy. The [runtime guide](docs/RUNTIME.md)
+covers phase changes, events, history and measurements. `hme_dynamics.FieldDynamics` models
+diffusion, damping and periodic input, and can turn a field into a memory signature.
+Install `.[dynamics]` for text rendering or `.[visualization]` for plots and GIFs.
 
-## Keyboard recall listening study
+</details>
 
-Two keyboard phrases share an opening and end on different notes. After eight varied practice takes per phrase, HME recalled the intended ending on 723 of 960 unseen simulated performances. Nearest neighbor recalled it on 823. [Listening page](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Guided MP3](demos/keyboard-recall/guided.mp3)
+<details>
+<summary>What remains after removing the records</summary>
 
-What did the shared grid contribute? Keeping the same records and clearing the grid
-gave 791 correct endings. Compared with that control, the intact grid fixed 20
-misses and introduced 88. The [December evidence review](docs/DECEMBER_2026.md)
-shows how to check those counts and what the comparison can tell us.
+The experimental [consolidation adapter](docs/CONSOLIDATION.md) can discard its own records,
+cached vectors and patterns, and history. It releases the full grid and keeps the active patch
+for later writes. Fixed-size weight information lets it save and restore this state and
+reconstruct numeric values. Reconstruction requires the Hann window to be off, the adapter's
+default. The initial checks verify those operations. The [revised-write and damage studies](#recall-without-a-list-of-records)
+use separate experimental layouts and readers; their results do not change this adapter's
+contract or establish semantic recall or general damage tolerance.
 
-Run `python examples/keyboard_recall.py` to replay the two cues in the MP3. The full experiment uses the same 960 cues across five practice conditions. [Experiment and reproduction commands](experiments/keyboard_recall_v1/) · [Runnable example](examples/keyboard_recall.py) · [Trial evidence](evidence/keyboard_recall_v1/) · [Tests](tests/test_keyboard_recall.py)
+The [study plan](experiments/consolidation_plan/README.md) separates
+[SAL-1](experiments/salience_v1/README.md) (importance weighting), HOLO-1 (damage),
+REC-3 (quality for a given storage size) and CONT-1 (retaining consequences over time).
+[Weighting a record](experiments/consolidation_plan/README.md#sal-1-weighting-is-not-automatically-correction)
+alone cannot establish that a system handles corrections.
 
-## Interactive browser demo
+</details>
 
-**[Open HME Plate live](https://donaldtuttle.github.io/HME/)**
+HME adds FFT patterns at different positions. Holographic Reduced Representations (HRR)
+use circular convolution to bind items and a corresponding operation to retrieve them.
+HME lacks that pair of operations. See [related work](docs/RELATED_WORK.md) for how these
+approaches fit into research on vector symbolic architectures.
 
-HME Plate is an interactive reference demo of the released HME field-plus-ledger
-memory model. It is more than a graphical mockup: the browser runs the numerical
-encoding and retrieval logic, and the port is checked against the repository's
-Python engine on deterministic numeric cases.
+## Running the tests
 
-For a general audience, think of it as a transparent workbench for an experimental
-memory component. You can store information, query with an imperfect clue, inspect
-why one item ranked above another, add controlled noise, and remove either the
-shared field or the retained ledger to see what each part contributes.
+Use Linux or Windows Subsystem for Linux (WSL) for the full suite. One
+[study evaluator](experiments/meaningful_overlap_v1/evaluate.py#L14) imports the Unix-only
+[`resource` module](https://docs.python.org/3/library/resource.html) during test collection.
+The quick start is written for native Windows as well as Unix-like systems; native
+Windows execution was not verified for this documentation revision. In WSL, clone the
+repository inside Linux and create a fresh Linux environment using the Linux quick start.
 
-The demo is **not an AI agent or chatbot**. Instead, it demonstrates a memory
-mechanism that an AI application could call. In a connected system, an application
-could encode information, ask HME for relevant records later, and supply the
-retrieved material to an AI model before it answers. HME Plate lets you inspect
-the memory mechanism separately from the model that might use it.
-
-[Demo source and technical notes](demos/hme-plate/README.md) cover the exact
-viewer contract, controls, limitations, and local build. The port has numerical
-and DOM regression checks; rendered desktop/mobile verification remains pending.
-It does not visualize consolidation or SAL-1 (salience study), and its probe is
-separate from published experiments. See the [verification record](demos/hme-plate/verification.md).
-
-**SAL-1** is the identifier for HME's **salience study**; `SAL` abbreviates
-*salience*. The same study plan also uses **HOLO-1** for the spread-domain damage
-study, **REC-3** for retained-byte reconstruction/quality comparison, and
-**CONT-1** for consequence-retention/continuity testing. These are study IDs,
-not claimed acronym expansions. See the
-[study plan](experiments/consolidation_plan/README.md#sal-1-weighting-is-not-automatically-correction).
-
-## Decision Revision Bench (DESIGN)
-
-The [Decision Revision Bench](demos/decision-revision/README.md) lets you apply a
-remembered rule after a later fact changes: **retain, revise or defer**, while
-preserving a second project’s unaffected decision. Start with the
-[user guide](experiments/decision_revision_v1/USER_GUIDE.md) or run the standalone
-browser demo locally.
-
-[HME-CM-REV-1](experiments/decision_revision_v1/README.md) currently contains an
-illustrative 32-history fixture, a deterministic policy solver, packet builders,
-evidence-grounded scoring and regression checks. Its lexical NN packets are
-stand-ins for semantic retrieval, and the hybrid is marked
-`MECHANISM_NOT_TESTED`. There are no model calls or registered evaluation results.
-This is a separate decision-revision design; the existing CM-1 protocol and
-published HME results are unchanged.
-
-## Relationship to established work
-
-Holographic associative memory and **Holographic Reduced Representations (HRR)** are established research areas within the broader **Vector Symbolic Architecture (VSA)** literature. They provide useful reference designs and benchmarks for HME.
-
-HME currently uses spatial FFT-pattern superposition. Standard HRR uses circular-convolution binding and corresponding retrieval operations. HME does not yet implement that bind/unbind algebra. [Related work](docs/RELATED_WORK.md) records the distinction and primary references.
-
-## Raw-input retrieval check
-
-The [HME-NN-3 follow-up](experiments/raw_vector_baseline_v1/REPORT.md) separates
-raw cosine NN from the earlier matched-processed-vector baseline. Its protocol
-and evaluator were published before thirty fixed evaluation seeds were run.
-All 120 seed/noise cells completed, using 128 Gaussian items of dimension 16
-at one shared position.
-
-| Method | Top-1 at noise sigma 0.5 | Top-1 at noise sigma 1.0 |
-|---|---:|---:|
-| Raw signed-cosine NN | 99.43% | 74.11% |
-| Default HME | 92.14% | 42.21% |
-| HME with Hann window disabled | 99.01% | 65.65% |
-| Experimental no-window, signed HME | 99.32% | 73.93% |
-
-Disabling the window recovered 73.5% of the default-to-raw-NN high-noise gap
-(a descriptive ratio, not a causal attribution). Applying the window to queries
-too made HME worse: 28.78% at sigma 1.0. The no-window signed variant differed
-from raw NN by -0.18 percentage points (95% interval [-0.57, +0.21]); this study
-does not establish equivalence or superiority. The field-erased no-window arm
-exactly reproduced absolute-cosine rankings for every evaluated query.
-
-For numeric-vector experiments, the existing opt-out is explicit:
-
-```python
-from hme_engine import HMEConfig, HMEEngine
-memory = HMEEngine(hme_config=HMEConfig(use_hann_window=False))
-```
-
-This does not switch to signed retrieval. The signed variant is an experimental
-scoring ablation, not the production API. **The pinned storage component and its
-Hann-on default remain unchanged** to preserve earlier results and compatibility;
-a default change needs a versioned migration. For this tested identity-retrieval
-workload, raw signed-cosine NN remains the reference choice. See the
-[review response](docs/REVIEW_2026_09_25.md) for fixes and decision boundaries.
-
-## Evidence and limitations
-
-[Shift study](experiments/shift_structure_v1/README.md) · HME and a conventional FFT matcher both recovered all 17,408 primary labels and shifts. With cached spectra, HME used 40.87 times as much storage at similar query speed.
-
-[Exploratory damage study](experiments/damage_recall_v1/README.md) · At 172 writes, only erasure-coded packed real kept at least 90% exact recall after 1% and 5% fixed cell loss within 266,304 bytes.
-
-[Equal-byte recall test](experiments/revised_write_v1/README.md#plain-lists-at-the-same-byte-limit) · Revised HME matched packed real ridge at 171 memories. A plain list with FP32 keys and packed signs recalled all 1,008 entries within the same byte limit.
-
-The registered [HME-REC-2 study](experiments/rec2_v1/REPORT.md) checks disjoint aligned blocks against ordinary per-block matrices, and checks an experimental shift writer against the biased autocorrelation. The released engine and its defaults are unchanged. Numbers and pass/fail live in the report, which was produced only after the protocol was public.
-
-The new [HME-REC-1 reconstruction study](experiments/reconstruction_v1/REPORT.md)
-tests recovery of missing coordinates in unseen correlated signals, with NN copying,
-weighted blending, a direct second-moment control, identity checks and measured costs.
-Its field readout is experimental; the released engine and defaults are unchanged.
-
-The next application-level study, [HME-CM-1](experiments/conversation_memory_v1/PROTOCOL.md),
-now has a runnable Ollama harness for project decisions, corrections, absent
-information, project separation and task resumption. It compares a rolling
-summary, full-dimensional semantic NN, projected NN and HME's experimental
-hybrid. **No real-model outcomes are available yet.** The implementation passed
-development checks; execution awaits a local reader/embedding runtime and its
-published model pins. [Local run instructions](experiments/conversation_memory_v1/RUN_LOCAL.md)
-include the required preregistration step. This is an independent synthetic QA
-study, not a LongMemEval result or an encoder redesign.
-
-The earlier field experiment, [HME-NN-2B](experiments/field_retrieval_v1/REPORT.md),
-gave the field a query-dependent, candidate-specific readout and still found a
-negative primary result. Thirty new seeds covered five overlap layouts, four
-noise levels, two preprocessing modes and a separate antipodal stress set.
-The protocol and implementation were published before evaluation.
-
-At the registered primary condition (128 items, dimension 16, 50% adjacent-patch
-overlap, native queries and noise sigma 1.0):
-
-| Experimental retrieval arm | Mean top-1 accuracy |
-|---|---:|
-| Signed cosine NN | 52.03% |
-| Signed cosine plus candidate-specific field readout | 50.29% |
-| Field readout plus position-to-ID map | 24.04% |
-
-Hybrid minus signed NN was **-1.74 percentage points**, with a paired 95% interval
-of **[-2.42, -1.09]**. The registered requirement was a lower endpoint above +2
-points. Isolated-patch and shared-position controls reproduced their predicted
-NN rankings; all polarity and cache controls passed. Every registered seed and
-condition completed without deviations. The accuracy gate for proceeding
-automatically to a separate encoder redesign was not met.
-
-At this task size, the cached hybrid retained **9.34 times** NN's accounted
-storage and took **4.21 times** its query time. The uncached hybrid took 29.35
-times NN's query time. These are newly measured, compact experimental search
-snapshots returning indices and scores; the older public API's decoded-output
-workload is absent from every arm. All arms retain the same provenance records
-and fit a common 4 MiB maximum allowance. The report publishes actual bytes,
-cache construction/discard times, raw observations and all secondary results.
-
-The first **preregistered matched-processed-vector comparison found a negative result**.
-[HME-NN-1](experiments/nn_baseline_v1/REPORT.md) froze its protocol and evaluator
-on GitHub before running ten new seeds, with 128 items, dimension 16, matched
-inputs and preprocessing, identical provenance information, and a common 4 MiB
-persistent-storage cap.
-
-At the primary high-noise condition (sigma 1.0, native query preprocessing):
-
-| Method | Mean top-1 accuracy |
-|---|---:|
-| Current HME | 47.73% |
-| Exact signed-cosine nearest neighbors | 57.27% |
-
-HME's paired difference was **-9.53 percentage points**, with a 95% seed-bootstrap
-interval of **[-10.70, -8.28]**. The registered requirement was a lower interval
-endpoint above +2 points. HME used **4.48 times** the accounted persistent storage.
-Its public retrieval API was **68.9 times** slower by the median paired latency
-ratio on this host, although HME also constructs decoded outputs that NN does not.
-Erasing the field gave the same rankings as absolute-cosine NN; the full field's
-primary-condition gain over that control was +0.70 points, with an interval
-crossing zero. No reliable field benefit was established there.
-
-**For this tested synthetic identity-retrieval task, use exact cosine NN with the
-same provenance records.** HME remains an experimental system for studying field
-storage and retrieval. This comparison does not settle other loads, dimensions,
-spatial cues, semantic data or optional runtime policies. The report includes
-all registered conditions, raw ranks, storage and timing observations, and the
-frozen reproduction command. All ten seeds completed without deviations.
-
-The subsequent [HME-NN-2A sign ablation](experiments/sign_ablation_v1/REPORT.md)
-preregistered thirty fresh seeds and a **plus or minus one percentage point
-equivalence margin**. Changing only the query-similarity sign, while retaining
-the field bias, produced the following primary high-noise accuracies:
-
-| Arm | Mean top-1 accuracy |
-|---|---:|
-| Current HME (absolute similarity) | 44.01% |
-| Experimental HME (signed similarity) | 53.80% |
-| Exact signed-cosine NN | 52.97% |
-
-The sign change improved HME by **9.79 points** (95% interval [8.85, 10.73]).
-Signed HME minus NN was **+0.83 points**, with a 90% interval [0.08, 1.56] and a
-95% interval [-0.05, 1.69]. **Noninferiority within one point is supported;
-equivalence within plus or minus one point is not established**, because the
-90% interval extends above +1. The 95% interval also does not establish superiority.
-The secondary symmetric-preprocessing, high-noise condition still favored NN
-by 1.33 points (descriptive 95% interval [0.70, 2.01]).
-
-All thirty seeds completed without deviations. Costs were measured again:
-signed HME's median accounted storage was 834,232 bytes versus NN's 186,230;
-its median paired API latency ratio was 70.4 times, with the same decoded-output
-qualification described above. The signed variant is experimental; the default
-engine remains unchanged. That stage had **109 passing tests**, and Stage 2 had
-**117**. The active suite had **128** after conversation-harness development
-checks and reached **138** after raw-baseline and direct-checkout regression tests. Candidate-specific field
-retrieval is evaluated in HME-NN-2B above; its
-[design rationale](docs/FIELD_RETRIEVAL_DESIGN.md) is retained.
-
-The suite had **233 active tests** plus **11 archived v2.2 tests** on
-2026-09-27 at `8bda7aa`. Later additions include REC-2 and the integrated
-[SAL-1 prototype](experiments/salience_v1/README.md). For current counts and
-results, use the [latest main-branch CI run](https://github.com/donaldtuttle/HME/actions/workflows/test.yml?query=branch%3Amain)
-and its retained test reports. Counts above describe their original stages and
-pinned evidence runs.
-
-The extraction preserves the earlier memory core's numerical encoding and ranking, checked against the archived implementation under identical inputs. The `hme-v3` schema deliberately changes field names and artifact IDs. [Migration](docs/MIGRATION_V3.md) describes the boundary.
-
-The [current v3.1 results](evidence/current_release_v3_1.json) come from a fresh
-run against source commit `935b0d0`, with exact engine/harness hashes recorded.
-At that pinned commit, all **94 active tests** passed. The **11 archived tests** also passed, separately
-labelled as v2.2 preservation checks.
-
-The current memory core's retrieval sweep uses five preselected seeds, 128
-Gaussian item vectors per seed, and the same position for all items:
-
-| Query noise sigma | Correct / total | Mean top-1 accuracy |
-|---|---:|---:|
-| 0, 0.05, 0.10, 0.25 (each) | 640 / 640 | 100% |
-| 0.50 | 596 / 640 | 93.1% |
-| 1.00 | 282 / 640 | 44.1% |
-
-Raw runs and approximate intervals across seeds are included in the report.
-Twenty current-runtime runs also record per-tick salience, stored gains, events,
-state hashes and exact-query outcomes. These are functional observations; the
-enabled write gains saturate at their ceiling under this drive. They do not
-establish selective prioritization or comparative retrieval advantage.
-
-The [evidence index](docs/EVIDENCE.md) distinguishes current-release results,
-the [3.1 restoration checks](evidence/runtime_restoration_validation.json),
-the preserved [3.0 extraction validation](evidence/standalone_validation.json)
-and [3.0 retrieval audit](evidence/hme_audit_v3.json), and the v2.2 archive.
-Older results remain available under their original source pins.
-
-Reproduce the current-release bundle (install `.[test,legacy-test,visualization]`),
-or run the smaller single-seed audit:
+From the repository root with that environment active, run the integrity checks and current tests.
 
 ```bash
-python scripts/collect_current_evidence.py --output outputs/current_release_v3_1.json
-python tests/hme_independent_audit.py \
-  --engine ./hme_engine.py --output outputs/hme_audit.json
+sha256sum --check MANIFEST.sha256
+sha256sum --check SOURCE_PINS.sha256
+sha256sum --check archive/v2.2.sha256
+cmp LICENSE skills/hme/LICENSE.txt
+python -m pip install -e ".[test,legacy-test,visualization]"
+hme --self-test
+python -m pytest -q
 ```
 
-`relevance_score` is the selected hit's base score, **not calibrated confidence**. A high score can accompany an unrelated query. `MATCH` means a candidate passed the configured relevance threshold; it does not certify that the identity is correct. The default threshold is zero.
+The [GitHub workflow](.github/workflows/test.yml) also runs the runtime demo, an independent
+retrieval audit, and the archived tests and bridge with Pillow 12.3.0. At
+[`6bd9f3f`](https://github.com/donaldtuttle/HME/actions/runs/49580042852), **465 current tests
+and 11 archived tests** passed on each of Python 3.10, 3.12 and 3.13.
+After the December 16 merges, the [main workflow at `a4cccb6`](https://github.com/donaldtuttle/HME/actions/runs/49906364904)
+also passed on all three Python versions. The earlier counts describe the pinned run, not
+the current test count. The root suite does not collect every study's manual tests; use the
+linked study instructions for independent replay, especially the damage and shift studies.
+[See the latest main checks](https://github.com/donaldtuttle/HME/actions/workflows/test.yml?query=branch%3Amain).
 
-Comparative retrieval advantage was not supported by the first registered NN
-comparison or the candidate-specific field experiment. The sign ablation
-supported primary-condition noninferiority, with equivalence and superiority
-unresolved. Calibrated probabilities and production persistence remain
-unestablished. The [evaluation plan](docs/EVALUATION_PLAN.md) tracks the completed
-comparison and remaining load/dimension sweeps, held-out calibration and HRR
-comparisons. [Known limitations](docs/KNOWN_LIMITATIONS.md) lists current boundaries.
+<details>
+<summary>Reproduce the release measurements and check older results</summary>
 
-## Field-only consolidation (DEVELOP)
+Run the small audit first. The final command reruns both suites and collects a fresh release
+report. Use Pillow 12.3.0 for the archived image checks. The engine files must match the checked-out
+commit and their [source pins](docs/REPRODUCIBILITY.md).
 
-The opt-in [consolidation adapter](docs/CONSOLIDATION.md) can discard its owned
-records, payload/pattern caches and lineage while preserving the active FFT patch.
-Consolidation releases the unused full grid; later writes remain patch-only.
-The adapter defaults to Hann off and refuses reconstruction when Hann is on.
-Fixed-width weight metadata supports weighted
-numerical reconstruction and a complete field-only checkpoint. This is Step-0
-invariant validation, not a salience, damage-tolerance or semantic-memory result.
-The [study plan](experiments/consolidation_plan/README.md) separates those questions.
+```bash
+python tests/hme_independent_audit.py --engine ./hme_engine.py --output outputs/hme_audit.json
+python -m pip install "Pillow==12.3.0"
+python scripts/collect_current_evidence.py --output outputs/current_release_v3_1.json
+```
 
-## Documentation
+The [3.1 release run](evidence/current_release_v3_1.json) at `935b0d0` used five fixed seeds
+and 128 random Gaussian records per seed at one position. The correct record ranked first
+640/640 times at each noise level of 0, 0.05, 0.10 and 0.25, then 596/640 (93.1%) at 0.50
+and 282/640 (44.1%) at 1.00. Twenty runtime runs recorded importance, write strength, events,
+state hashes and exact queries. Write strength reached its ceiling under this input.
+This confirms the feature ran. Selective prioritization and a retrieval benefit remain unproven.
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Optional field runtime](docs/RUNTIME.md)
-- [Reproducibility and source pins](docs/REPRODUCIBILITY.md)
-- [Evidence by version](docs/EVIDENCE.md)
-- [Related work](docs/RELATED_WORK.md)
-- [Evaluation plan](docs/EVALUATION_PLAN.md)
-- [Version 3 migration](docs/MIGRATION_V3.md)
-- [Portable HME agent instructions](skills/hme/SKILL.md)
-- [Historical v2.2 snapshot](archive/README.md)
+The pinned run passed 94 current and 11 archived tests. Later stages passed 109, 117, 128
+and 138 current tests respectively after NN-2A, NN-2B, conversation development and NN-3.
+On September 27, 2026, `8bda7aa` passed 233 current and 11 archived tests.
+
+The [3.0 extraction](evidence/standalone_validation.json) preserved numerical encoding
+and ranking from [v2.2](archive/README.md). The [new schema](docs/MIGRATION_V3.md) changed
+field names and item IDs. The package and optional runtime are 3.1.0. The unchanged storage
+module still identifies itself as `hme-3.0.0`. The [evidence index](docs/EVIDENCE.md) links
+each report to its source, including the [3.0 audit](evidence/hme_audit_v3.json) and
+[3.1 runtime checks](evidence/runtime_restoration_validation.json).
+
+</details>
 
 ## Rights and maintenance
 
-HME is source-available proprietary software. The [license](LICENSE) permits local installation and execution of unmodified copies for non-commercial evaluation, testing, and reproduction of published results. Other rights are reserved.
+HME is source-available proprietary software. The [license](LICENSE) permits local installation
+and use of unmodified copies for non-commercial evaluation, testing and reproduction of published
+results. Other rights are reserved.
 
-The repository is owner-maintained. Reproducibility reports and defect notices are welcome through GitHub Issues; see [Contributing](CONTRIBUTING.md).
+The owner maintains this repository. Use [GitHub Issues](https://github.com/donaldtuttle/HME/issues)
+for defects and reproduction reports. See [contributing](CONTRIBUTING.md) and the
+[portable HME agent instructions](skills/hme/SKILL.md).
