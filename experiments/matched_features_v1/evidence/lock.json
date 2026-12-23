@@ -1,0 +1,23 @@
+{
+  "protocol_sha256": "f9fee9f45b3886eae86b98f4199da3fb33bcf5f91907543a2604e3092d5c79a4",
+  "selected": {
+    "hme97": 0.007943282347242814,
+    "real97": 0.012589254117941675,
+    "real201": 0.015848931924611134,
+    "phase194": 0.008912509381337459,
+    "real194": 0.015848931924611134
+  },
+  "source": "6bd9f3f8637cd147513417c28ae089ace5be329b",
+  "tuning_seeds": [
+    72530000,
+    72530031
+  ],
+  "heldout_seeds": [
+    82530000,
+    82530127
+  ],
+  "hashes": {
+    "tuning_hits.csv.gz": "4ee43afb3e91e3e6427ee1574d1d716745d3763533f1e1d23aff4b3075ce8978",
+    "candidates.csv": "04fd8b5602281fe98fe2078a50a81a1fdd20afaccbb8f8de1c8f1b0e7170c4ae"
+  }
+}

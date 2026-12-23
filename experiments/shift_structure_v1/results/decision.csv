@@ -1,0 +1,9 @@
+metric,field,accuracy_pct,best,gap_pp,lo95_pp,hi95_pp,accuracy_ok,cost_ok,win
+identity,field_lag,99.99425551470588,plain_raw,-0.0057444852941124225,-0.01723345588234837,0.0,True,False,False
+identity,field_power,99.99425551470588,plain_raw,-0.0057444852941124225,-0.01723345588234837,0.0,True,False,False
+identity,field_pos,100.0,plain_raw,0.0,0.0,0.0,True,False,False
+identity,field_fft,100.0,plain_raw,0.0,0.0,0.0,True,False,False
+joint,field_lag,5.88235294117647,plain_raw,-94.11764705882352,-94.11764705882354,-94.11764705882354,False,False,False
+joint,field_power,5.88235294117647,plain_raw,-94.11764705882352,-94.11764705882354,-94.11764705882354,False,False,False
+joint,field_pos,100.0,plain_raw,0.0,0.0,0.0,True,False,False
+joint,field_fft,100.0,plain_raw,0.0,0.0,0.0,True,False,False

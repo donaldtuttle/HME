@@ -2,6 +2,9 @@
 
 | Report | Tested implementation | Meaning |
 |---|---|---|
+| [Protected-neighbor studies 07–09](../experiments/protected_neighbor_v1/README.md) | Three-write ordinary and protected editors, paired synthetic banks, audited dense and FFT readouts | 07 measured the cost to the ten unprotected words. In 08, even a one-bit edit cost 22.02 points of clean recall at cosine 0.99. In 09, a key estimate with cosine 0.99 to the actual neighbor preserved perfect clean neighbor recall but reduced noisy neighbor recall from 95.32% to 64.39% at target–neighbor cosine 0.99. |
+| [Shift structure](../experiments/shift_structure_v1/README.md) · [Cost comparison](../experiments/shift_structure_v1/results/cost_comparisons.csv) | Experimental REC-2B pooling and position-preserving HME patterns, one reference per labeled patch, with matched FFT controls | Pooling erased the reference origin. The cached position-preserving field and conventional absolute FFT matcher each recovered all 17,408 primary labels and shifts. The field used 242,608 bytes versus 5,936. No field met the cost rule. |
+| [Recall after cell loss](../experiments/damage_recall_v1/README.md) · [Measured limits](../experiments/damage_recall_v1/frontier_study/frontiers.csv) | Exploratory centered HME with an intercept, packed real and erasure-coded packed real | At 172 writes, HME and uncoded packed real failed the combined 90% exact-recall target. Coded packed real passed with 1% and 5% fixed whole-cell erasures and a protected header. The formal HOLO-1 study remains separate. |
 | [Keyboard recall v1](../experiments/keyboard_recall_v1/README.md) · [Paired counts](DECEMBER_2026.md) | HME 3.1.0, storage source at `38b1686`, highest-scoring take at one position | Eight varied takes per phrase, 960 simulated cues. Intact grid 723 correct, cleared grid with records retained 791, raw signed cosine 823. The five practice conditions reuse the cues. |
 | [Meaningful overlap](../experiments/meaningful_overlap_v1/RECOVERY_REPORT.md) | HME-MO-1 development replay, 12 previously used validation datasets | After excluding the target, related items filled 25.055% of the top five slots with similarity placement and 25.104% with matched random placement. Confirmatory evaluation remains pending. |
 | [Raw-vector and Hann ablation](../experiments/raw_vector_baseline_v1/REPORT.md) | Unchanged pinned core; evaluator frozen at `7ef2789` after protocol `8a3f942` | Thirty seeds; default HME 42.21%, no-window HME 65.65%, experimental no-window signed HME 73.93%, raw signed NN 74.11% at sigma 1; all cells and raw predictions published |
@@ -168,3 +171,39 @@ See [protocol](../experiments/reconstruction_v1/PROTOCOL.md), [report](../experi
 ## HME-REC-2: aligned banks and shift pooling
 
 See [protocol](../experiments/rec2_v1/PROTOCOL.md), [report](../experiments/rec2_v1/REPORT.md), [raw predictions](../experiments/rec2_v1/raw_records.jsonl.gz) and [results](../experiments/rec2_v1/results.json). The official run checks fresh canonical-origin visibility before evaluation. The primary comparison is an identity check against direct local moments, not an accuracy claim. The shift writer is experimental and is not the shipped engine.
+
+## Matched feature counts and ridge tuning
+
+The [16 December 2026 development study](../experiments/matched_features_v1/README.md)
+tested the aligned consolidation adapter at
+[6bd9f3f](https://github.com/donaldtuttle/HME/tree/6bd9f3f8637cd147513417c28ae089ace5be329b).
+On 128 fresh banks, noisy 64-bit recall held at or above 90% through 86
+memories for HME with 97 complex features, 93 for a 97-feature real control
+and 189 for a 201-feature real control. A second comparison matched 194 real
+columns and retained bytes. The product map reached 183 and the phase
+components reached 171. All items were written. The study uses synthetic
+associations and leaves release and identity benchmarks unchanged.
+
+See the [protocol and seeds](../experiments/matched_features_v1/PROTOCOL.md),
+[raw decisions](../experiments/matched_features_v1/evidence/decisions.bin.gz),
+[paired results](../experiments/matched_features_v1/evidence/paired.csv)
+and [replay commands](../experiments/matched_features_v1/README.md#reproduce-and-audit).
+
+## Revised write and widely linear recall
+
+The [December 16 follow-up](../experiments/revised_write_v1/README.md)
+extends the aligned development adapter at
+[6bd9f3f](https://github.com/donaldtuttle/HME/tree/6bd9f3f8637cd147513417c28ae089ace5be329b)
+with an experimental writer. It tested 128 earlier banks and 256 fresh banks
+at every load from 32 to 256. Revised HME and the packed real reference
+both reached 171 memories at 90% exact noisy recall and 203 with clean cues.
+A [separate threshold check](../experiments/revised_write_v1/evidence/boundary.json)
+used 2,048 additional banks. The methods agreed on all 25,933,824 word
+decisions across those tests. The packed control was smaller and faster.
+
+See the [plan](../experiments/revised_write_v1/PLAN.md),
+[math](../experiments/revised_write_v1/DESIGN.md),
+[sweep results](../experiments/revised_write_v1/evidence/summary.csv)
+and [replay instructions](../experiments/revised_write_v1/README.md#reproduce-from-this-checkout).
+The experiment tests synthetic sign recall. It leaves the release, the
+original study, identity lookup and language-model evaluation unchanged.

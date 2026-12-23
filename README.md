@@ -25,6 +25,11 @@ same question again. You can then measure what the shared patterns contributed.
   [experimental HME method](experiments/reconstruction_v1/REPORT.md) reduced reconstruction error
   by **81.47%** compared with copying the closest example. A simpler calculation matched its accuracy
   while using less memory and time.
+- **Recalling an association without keeping each record.** The [revised write](#recall-without-a-list-of-records)
+  roughly doubled the original field's noisy exact-recall capacity. An ordinary packed matrix
+  matched the revised field, and a plain list recalled more items at the same byte limit.
+  Separate [damage](#recall-after-damage) and [shift](#recognizing-a-pattern-and-finding-its-shift)
+  studies found no unique field advantage in their tested layouts.
 - **Remembering a conversation.** The [conversation study](experiments/conversation_memory_v1/STATUS.md)
   has passed offline checks. Whether it helps a language model remember corrections or keep projects
   separate remains open.
@@ -107,6 +112,25 @@ and how often it does the reverse.
 
 Type `exit()` to return to your shell before running the commands below.
 
+## Optional three-write key/value memory
+
+Use `CorrectiveAssociations` when you want to edit the value attached to a numeric key. Each call to `write` reads the current prediction and applies three corrections to HME's consolidated FFT field, each at gain 0.35. It needs no validation cues. The existing `HMEEngine` example above continues to use ledger-ranked retrieval.
+
+```python
+from hme_associations import CorrectiveAssociations
+
+memory = CorrectiveAssociations(width=2)
+memory.write([1, 0], [1, -1])
+memory.write([1, 0], [-1, -1])  # revise the same key
+scores = memory.predict([1, 0])
+assert (scores < 0).all()
+assert memory.write_count == 6  # two edits, three physical writes each
+```
+
+Keys and values are equal-length real vectors. Keys are normalized internally and must be nonzero. An empty memory predicts zeros. `predict` returns continuous scores; for sign-word recall, decode scores ≥ 0 as +1. Edits to similar keys can change each other's predictions. The three-write rule was evaluated on immediate recall of synthetic 64-bit associations. Use `save(path)` and `CorrectiveAssociations.load(path)` to continue editing. Loading an existing native checkpoint assumes it was written with the same equal-width key/value layout, with Hann windowing and decay disabled.
+
+The three corrections use the Widrow–Hoff delta rule. Yang Liu, Zhenwei Wang, and the Delta3R team’s work on updating memory during streaming 3D reconstruction prompted this experiment. In a separate HME sweep, an experimental edit protected one known neighbor by changing the direction of each correction. At cosine similarity 0.82, the neighbor still had 100% exact recall on noisy queries, while the other ten words lost 1.35 percentage points of recall relative to the three-write rule above. [Final paper, two companion reports, and replay bundles](experiments/protected_neighbor_v1/README.md) · [Research credits](docs/RELATED_WORK.md#protected-neighbor-similarity-sweep)
+
 ## Keyboard recall listening study
 
 [Listen to the guided MP3](demos/keyboard-recall/guided.mp3) or [open the listening page](https://donaldtuttle.github.io/HME/keyboard-recall/).
@@ -176,7 +200,167 @@ for details on storage, scoring and reproducibility.
 
 These studies use synthetic data. Results can change with the number of items, the kind of
 signal or the location of a record. The [evidence index](docs/EVIDENCE.md) identifies the
-version of HME used in each study.
+version of HME used in each study. The December 16 experiments below are opt-in research
+implementations, not changes to HME 3.1.0 or its default field-plus-ledger retrieval.
+
+### Recall without a list of records
+
+Can a field remember which value goes with a clue after the individual records have been
+discarded? The December 16 studies wrote every pair of a random 64-number key and an independent
+64-bit value, then attempted to recover all 64 bits from a clean or noisy key. Any wrong
+bit made the whole answer wrong. The experimental readers use ridge regression (a fitted
+linear readout with a penalty to stabilize its weights), not the default search described above.
+The reported capacities refer to the largest continuous range of tested loads meeting a
+90% pooled exact-word recall threshold. They are not production memory limits.
+
+**What happens when the comparison uses similar feature counts?**
+The [matched-feature study](experiments/matched_features_v1/README.md) tuned each configuration
+on 32 banks of pairs, then evaluated on 128 disjoint banks.
+
+| Experimental representation | Retained bytes | Noisy capacity (95% bank interval) |
+|---|---:|---:|
+| Original HME phase readout, 97 complex features | 266,304 | 86 (86–87) |
+| 97 real product features | 87,696 | 93 (93–93) |
+| 201 real product features | 265,328 | 189 (189–190) |
+| Same 97 phases as 194 real components, real readout | 250,656 | 171 (170–172) |
+| 194 real product features, same real readout | 250,656 | 183 (182–183) |
+
+Reducing the real comparison from 201 to 97 feature entries narrowed its lead from 103
+memories to 7. This also changed the features and their tuned penalty, so feature count
+alone is not established as the cause. At the same 194 real columns, decoder and byte
+budget, the product map led the phase components by 12 memories (paired interval 11–13).
+These are properties of the tested feature maps, not evidence for or against all FFT methods.
+
+**Can the field retain the information missing from its original write?**
+The [revised-write study](experiments/revised_write_v1/README.md) added complementary products
+to previously unused degrees of freedom in the same 129 × 129 complex128 patch (266,304 bytes including its
+48-byte control). It kept the original moment readable and retained no list of individual
+records. The complementary write uses direct cell indexing, not an additional FFT operation.
+Old snapshots do not contain these products; obtaining the new result requires replaying
+the original associations through the opt-in writer.
+
+| Readout | Retained bytes | Noisy capacity | Clean capacity |
+|---|---:|---:|---:|
+| Original projection of the field | 266,304 | 86 | 102 |
+| Revised HME field | 266,304 | 171 | 203 |
+| Packed real ridge | 250,656 | 171 | 203 |
+
+The two full sweeps (128 prior and 256 fresh banks) found the same capacities. On 2,048
+additional banks, revised HME and packed real recovered exactly 316,266 of 350,208 noisy
+words at 171 memories (**90.31%**, 95% bank interval 90.19–90.42%) and 89.52% at 172
+(89.40–89.64%). They matched all 25,933,824 complete-word decisions across the sweeps
+and follow-up. This is decision parity under these encodings and solvers, not proof of
+identical floating-point scores or an FFT advantage.
+
+Packed real used 15,648 fewer retained bytes. In the study's paired CPU benchmark,
+writing 171 pairs took a median 290.61 ms for revised HME versus 56.91 ms for packed
+real; fitting once and scoring 171 noisy cues took 4.60 ms versus 2.30 ms.
+The retained-byte counts exclude temporary arrays and Python overhead; the field also
+preserves an older output moment that packed ridge does not store. See the
+[derivation](experiments/revised_write_v1/DESIGN.md) and [two-page report](experiments/revised_write_v1/report.pdf).
+
+Try the published snapshot from the repository root with NumPy installed:
+
+```bash
+python experiments/revised_write_v1/replay.py
+```
+
+The first fresh bank at 171 memories returns 154/171 noisy words and 171/171 clean
+words. That single example is not the average capacity result.
+
+**What if we simply keep every key and value?**
+The [equal-byte list comparison](experiments/revised_write_v1/README.md#plain-lists-at-the-same-byte-limit)
+used the same 266,304-byte ceiling. Each list scans stored keys using signed cosine
+and returns the selected word. The key contains 64 numbers and the value needs only
+eight bytes when its 64 signs are packed into bits.
+
+| Plain list format | Retained bytes including count | Entries at byte limit | Exact noisy words recovered |
+|---|---:|---:|---:|
+| FP64 keys and FP64 values | 266,248 | 260 | 66,560/66,560 |
+| FP64 keys and packed signs | 266,248 | 512 | 131,072/131,072 |
+| FP32 keys and packed signs | 266,120 | 1,008 | 258,048/258,048 |
+
+All three lists recovered 100% of noisy and clean words at their respective storage
+limits across 256 extended banks. At the common 171-memory load on the 2,048 follow-up
+banks, the list recovered 350,208/350,208 noisy queries. Revised HME and packed ridge
+each recovered 316,266/350,208. The list's smallest noisy cosine margin at 1,008
+exceeded 0.33. The largest list stopped because it ran out of bytes, not because
+retrieval failed. The field was not evaluated at those extended loads.
+The list retains individual associations; the field and ridge comparison aggregate
+them. The random keys and small amount of noise make this a favorable list task.
+This is a retrospective control plus an extension with new generated pairs, not a
+proof of universal list superiority or a list-versus-field latency comparison.
+
+### Recall after damage
+
+The [exploratory damage study](experiments/damage_recall_v1/README.md) tested a
+centered field with an unpenalized intercept (a bias term that restores the effect of
+the feature mean) and matching real statistics. The earlier apparent Fourier advantage
+under random cell loss reversed after centering: at 64 writes and 10% loss, Fourier
+minus packed recall moved from +10.93 to −13.78 percentage points. Centering changes
+more than one numerical property, so this does not isolate a single cause. The study
+withdraws the claim of intrinsic Fourier damage tolerance.
+
+The target was at least 90% exact 64-bit recall at 172 writes, both intact and
+after 1% and 5% fixed cell loss, using one unchanged decoder. On 128 development
+banks, uncoded centered HME and uncoded packed real with ridge each reached 172
+intact, but failed the joint target with damage. Some cutoff rules handled modest
+damage at lower loads; they did not pass the combined 172-write target. The centered
+field fit an intercept and count inside the same 266,304 bytes without a ledger.
+
+Within the same byte cap, the packed real control used 846 additional 16-byte
+erasure-code cells to repair detectable zeroed whole cells. It passed the combined
+target: 90.116% recall (95% bank interval 89.68–90.56%) at 172 on development banks
+with byte-exact repairs for the tested fixed losses. A separate 2,048-bank replay
+scored 90.186% (90.074–90.298%). The code assumes a protected header and detectable
+whole-cell erasures; it does not guarantee repair of partial writes, arbitrary nonzero
+corruption or header loss. Fixed 5% loss erased 832 cells; independent 5% loss
+exceeds the 846-cell budget in about 30.23% of snapshots. Under the study's
+independent-loss model, 4.57846% per cell gives 99.9% probability of complete repair,
+not 99.9% word accuracy.
+
+This is development evidence, not a formal HOLO-1 evaluation. The historical
+zero-eigenvalue cutoff was sensitive to solver versions; a separate tolerance check
+changed some scores but left capacity maxima and every 172-write result unchanged.
+The [study](experiments/damage_recall_v1/README.md) preserves both rules, the tuning
+correction, source-backed reload checks, and manual Linux/GCC replay instructions.
+
+### Recognizing a pattern and finding its shift
+
+The [FFT shift study](experiments/shift_structure_v1/README.md) asked two separate
+questions: can a reader identify a pattern when it moves, and can it recover the
+exact signed displacement? Each of eight labels had its own patch with one reference;
+there was no anonymous shared superposition to decode. The primary condition used
+128 banks of independent motifs, 17 legal query starts and noise 0.35.
+
+| Position-preserving reader | Correct label and shift | Retained bytes | Median query time |
+|---|---:|---:|---:|
+| Cached HME field | 17,408/17,408 | 242,608 | 21.05 µs |
+| Conventional absolute FFT matcher | 17,408/17,408 | 5,936 | 21.03 µs |
+
+The field used **40.87×** the retained bytes at similar speed. The paired time ratio
+was 1.002 (95% bank interval 0.996–1.009). Both cached readers score using the spectra;
+the HME cache makes its larger retained field unnecessary for these queries.
+The pooled REC-2B writer identified 17,407/17,408 patterns but erased the reference
+origin: its 5.882% joint/shift score came from always predicting zero, not from
+recovering displacement. Pooling also made reversal indistinguishable in the paired
+pattern control.
+
+No field met the privately frozen practical cost rule: at least 90% accuracy and
+a paired 95% lower bound on accuracy difference of at least −1 percentage point
+versus the best conventional control, plus at least 20% fewer bytes or lower query
+time with at most a 5% increase in the other measure against every qualifying control.
+The time gates use the upper endpoint of the paired latency-ratio interval. The protocol and code were frozen
+privately before drawing banks and published after evaluation. Perfect accuracy on
+these finite queries does not guarantee perfect population recall. Times are warm
+single-query CPU timings and do not include writes, loading or construction. Retained
+bytes exclude transient buffers and object overhead.
+
+The comparison is closed for these layouts and tasks. Larger loads, multidimensional
+or overlapping patterns and a separately specified binding hypothesis remain different
+questions. None of these December 16 studies measures transformer attention, KV-cache
+performance, language-model memory, or production recovery. They leave the released
+engine unchanged.
 
 ### Reconstruction and placement
 
@@ -349,8 +533,9 @@ The experimental [consolidation adapter](docs/CONSOLIDATION.md) can discard its 
 cached vectors and patterns, and history. It releases the full grid and keeps the active patch
 for later writes. Fixed-size weight information lets it save and restore this state and
 reconstruct numeric values. Reconstruction requires the Hann window to be off, the adapter's
-default. The initial checks verify those operations. Resistance to damage and recall of
-meaning remain open questions.
+default. The initial checks verify those operations. The [revised-write and damage studies](#recall-without-a-list-of-records)
+use separate experimental layouts and readers; their results do not change this adapter's
+contract or establish semantic recall or general damage tolerance.
 
 The [study plan](experiments/consolidation_plan/README.md) separates
 [SAL-1](experiments/salience_v1/README.md) (importance weighting), HOLO-1 (damage),
@@ -370,8 +555,9 @@ approaches fit into research on vector symbolic architectures.
 Use Linux or Windows Subsystem for Linux (WSL) for the full suite. One
 [study evaluator](experiments/meaningful_overlap_v1/evaluate.py#L14) imports the Unix-only
 [`resource` module](https://docs.python.org/3/library/resource.html) during test collection.
-Native Windows can run the quick start above. In WSL, clone the repository inside Linux
-and create a fresh Linux environment using the Linux quick start.
+The quick start is written for native Windows as well as Unix-like systems; native
+Windows execution was not verified for this documentation revision. In WSL, clone the
+repository inside Linux and create a fresh Linux environment using the Linux quick start.
 
 From the repository root with that environment active, run the integrity checks and current tests.
 
@@ -389,6 +575,10 @@ The [GitHub workflow](.github/workflows/test.yml) also runs the runtime demo, an
 retrieval audit, and the archived tests and bridge with Pillow 12.3.0. At
 [`6bd9f3f`](https://github.com/donaldtuttle/HME/actions/runs/49580042852), **465 current tests
 and 11 archived tests** passed on each of Python 3.10, 3.12 and 3.13.
+After the December 16 merges, the [main workflow at `a4cccb6`](https://github.com/donaldtuttle/HME/actions/runs/49906364904)
+also passed on all three Python versions. The earlier counts describe the pinned run, not
+the current test count. The root suite does not collect every study's manual tests; use the
+linked study instructions for independent replay, especially the damage and shift studies.
 [See the latest main checks](https://github.com/donaldtuttle/HME/actions/workflows/test.yml?query=branch%3Amain).
 
 <details>

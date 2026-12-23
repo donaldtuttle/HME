@@ -1,0 +1,9 @@
+split,cue,contrast,delta,low,high
+archive,noisy,revised minus packed,0,0,0
+archive,noisy,revised minus original,85,84,86
+archive,clean,revised minus packed,0,0,0
+archive,clean,revised minus original,101,100,102
+fresh,noisy,revised minus packed,0,0,0
+fresh,noisy,revised minus original,85,84,85
+fresh,clean,revised minus packed,0,0,0
+fresh,clean,revised minus original,101,100,102

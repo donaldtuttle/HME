@@ -87,3 +87,29 @@ identify two overlapping musical performances.
 Add a result to the [evidence index](EVIDENCE.md) with its source revision,
 protocol, inputs or generation seeds, raw decisions, scoring rule and a replay
 command. Label retrospective rescoring and new trials separately.
+
+## December 16 addendum · What changed when the feature counts matched?
+
+In a separate [synthetic recall study](../experiments/matched_features_v1/README.md),
+each method wrote every key and value. We tuned one ridge multiplier per
+configuration on 32 banks and compared all five on 128 new banks. Reducing the
+real control from 201 to 97 features narrowed its lead over the 97-feature HME
+configuration from 103 to 7 memories at the 90% noisy recall threshold.
+
+The closest comparison in storage used 194 real columns per method and the
+same real decoder. The product features still led the phase components by
+12 memories. This result concerns the feature maps and readouts tested.
+No language model or KV cache was evaluated.
+
+## December 16 follow-up · Can the field match the expanded phase readout?
+
+The [revised write](../experiments/revised_write_v1/README.md) reached 171
+memories with noisy cues and 203 with clean cues. Reading only the original
+part of the same field reached 86 and 102. The new layout stores the missing
+products inside the existing 266,304 bytes. It uses no record ledger.
+
+On 2,048 additional banks, the revised field and packed real control each
+recovered 90.31% of complete words at 171 memories and 89.52% at 172.
+The packed control used 15,648 fewer bytes and ran faster in the CPU test.
+The [report](../experiments/revised_write_v1/report.pdf) covers the tradeoff
+and the limits of this synthetic recall result.

@@ -173,3 +173,26 @@ adapter's default, retained layout and checkpoint version, not any frozen
 REC-1/NN evaluator or the pinned engine. SAL-1 (salience), HOLO-1 (spread-domain damage), REC-3 (retained-byte
 reconstruction/quality), and CONT-1 (consequence-retention/continuity) remain
 study designs without preregistered efficacy outcomes.
+
+## Individual recall with transformed features
+
+The [matched feature study](../experiments/matched_features_v1/README.md)
+uses the same development adapter with an experimental phase map and a ridge
+readout. After consolidation the readout uses blocks of the recovered moment
+matrix. It has no lookup ledger and cannot list stored records. The study
+asks whether a cue recovers a random 64-bit value. This is separate from
+Step 0, the default identity API and the planned REC-3 study.
+
+## Complementary products in the same field
+
+The [revised write experiment](../experiments/revised_write_v1/README.md)
+adds an opt-in subclass for the aligned 129 × 129 patch. After undoing the
+FFT column order, the usual Hermitian projection still gives the original
+moment. The other projection now contains the products needed to fit a query
+and its complex conjugate. The [derivation](../experiments/revised_write_v1/DESIGN.md)
+explains how the two projections share the same cells.
+
+The new layout requires writing the associations again. The original
+checkpoint lacks those products. The experiment uses its own raw snapshot,
+leaves the existing adapter and checkpoint reader alone, and keeps record
+lookup disabled. It does not enable recovery from arbitrary spatial writes.

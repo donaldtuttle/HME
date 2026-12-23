@@ -1,0 +1,72 @@
+{
+  "collision": {
+    "changed_keys_2": {
+      "max_abs_D_difference": 1.5543122344752192e-15,
+      "max_abs_P_difference": 3.9999999999999996,
+      "old_moment_relative_error": 2.31196624005743e-16,
+      "revised_patch_relative_difference": 0.013018339485214412
+    },
+    "changed_labels_171": {
+      "hits_A": 171,
+      "hits_B": 171,
+      "max_abs_D_difference": 475.17575695736207,
+      "max_abs_P_difference": 1.8474111129762605e-13,
+      "min_margin_A": 0.9890987332339507,
+      "min_margin_B": 0.9890987332339538,
+      "old_moment_relative_error": 3.1004348615279845e-16,
+      "revised_patch_relative_difference": 0.3067393420471259
+    }
+  },
+  "operators": {
+    "distinct_additional_banks": 8,
+    "max_absolute_errors": {
+      "C": 2.5668202664787205e-13,
+      "D": 9.264343823933031e-14,
+      "G": 7.105782620087541e-13,
+      "P": 2.7687279487335576e-13,
+      "R": 3.979039320256561e-13,
+      "kernel_scores": 9.85656001262214e-13,
+      "old_moment": 1.7350196581950825e-13,
+      "one_cue": 5.10702591327572e-15,
+      "packed_scores": 9.96203119996153e-13
+    },
+    "prefixes": [
+      1,
+      32,
+      86,
+      97,
+      119,
+      171,
+      172,
+      194,
+      203,
+      256
+    ]
+  },
+  "storage": {
+    "arrays": [
+      {
+        "bytes": 266256,
+        "owned": true,
+        "shape": [
+          129,
+          129
+        ]
+      },
+      {
+        "bytes": 48,
+        "owned": true,
+        "shape": [
+          1
+        ]
+      }
+    ],
+    "bytes": 266304,
+    "continued_to": 256,
+    "format_and_length_rejected": true,
+    "identical_bytes": true,
+    "invalid_writes_unchanged": true,
+    "record_lookup_disabled": true,
+    "restored_at": 119
+  }
+}

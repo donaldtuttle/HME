@@ -1,0 +1,4 @@
+# Three fixed evidence files are intentional exceptions to the root runtime rule.
+!evidence/archive.npz
+!evidence/fresh.npz
+!evidence/boundary.npz

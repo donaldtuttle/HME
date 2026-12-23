@@ -1,0 +1,10 @@
+{
+  "packed": {
+    "fit_and_batch_ms": 2.295592,
+    "write_ms": 56.9129595
+  },
+  "revised": {
+    "fit_and_batch_ms": 4.6040054999999995,
+    "write_ms": 290.605942
+  }
+}

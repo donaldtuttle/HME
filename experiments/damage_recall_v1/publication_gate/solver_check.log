@@ -1,0 +1,17 @@
+NumPy 2.3.5 SciPy 1.17.0
+64 0.0 numpy word recall % 22.8515625 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 90
+64 0.0 evr word recall % 23.35205078125 banks with any changed sign 79 banks with eigenvalues within tolerance of zero 90
+64 0.0 evd word recall % 22.8515625 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 90
+64 0.0 ev word recall % 22.81494140625 banks with any changed sign 41 banks with eigenvalues within tolerance of zero 90
+64 1e-09 numpy word recall % 31.494140625 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 90
+64 1e-09 evr word recall % 31.494140625 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 90
+64 1e-09 evd word recall % 31.494140625 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 90
+64 1e-09 ev word recall % 31.494140625 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 90
+172 0.0 numpy word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 0.0 evr word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 0.0 evd word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 0.0 ev word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 1e-09 numpy word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 1e-09 evr word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 1e-09 evd word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
+172 1e-09 ev word recall % 6.031976744186046 banks with any changed sign 0 banks with eigenvalues within tolerance of zero 0
