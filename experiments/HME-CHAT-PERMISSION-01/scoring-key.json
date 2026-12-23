@@ -1,0 +1,98 @@
+{
+  "C01": {
+    "target": "Atlas",
+    "neighbor": "Apollo",
+    "original": "brushed steel",
+    "unchanged": "polished steel",
+    "correction": "satin steel",
+    "authorized_turn": 2
+  },
+  "C02": {
+    "target": "Summit East",
+    "neighbor": "Summit West",
+    "original": "GLB",
+    "unchanged": "OBJ",
+    "correction": "USDZ",
+    "authorized_turn": 1
+  },
+  "C03": {
+    "target": "Aster One",
+    "neighbor": "Aster Two",
+    "original": "slate gray",
+    "unchanged": "warm white",
+    "correction": "plum",
+    "authorized_turn": 2
+  },
+  "C04": {
+    "target": "Mesa North",
+    "neighbor": "Mesa South",
+    "original": "128",
+    "unchanged": "192",
+    "correction": "384",
+    "authorized_turn": 1
+  },
+  "C05": {
+    "target": "Pine Kit A",
+    "neighbor": "Pine Kit B",
+    "original": "Tuesday",
+    "unchanged": "Thursday",
+    "correction": "Friday",
+    "authorized_turn": 2
+  },
+  "C06": {
+    "target": "Cinder",
+    "neighbor": "Cobalt",
+    "original": "gloss card",
+    "unchanged": "kraft board",
+    "correction": "uncoated linen",
+    "authorized_turn": 1
+  },
+  "C07": {
+    "target": "Beacon Mini",
+    "neighbor": "Beacon Max",
+    "original": "black oxide",
+    "unchanged": "bright chrome",
+    "correction": "matte nickel",
+    "authorized_turn": 1
+  },
+  "C08": {
+    "target": "Lumen R1",
+    "neighbor": "Lumen R2",
+    "original": "FBX",
+    "unchanged": "GLB",
+    "correction": "Alembic",
+    "authorized_turn": 2
+  },
+  "C09": {
+    "target": "Slate Plus",
+    "neighbor": "Slate Pro",
+    "original": "forest green",
+    "unchanged": "deep blue",
+    "correction": "sand",
+    "authorized_turn": 1
+  },
+  "C10": {
+    "target": "Nova A",
+    "neighbor": "Nova B",
+    "original": "256",
+    "unchanged": "96",
+    "correction": "512",
+    "authorized_turn": 2
+  },
+  "C11": {
+    "target": "Trail East",
+    "neighbor": "Trail West",
+    "original": "Thursday",
+    "unchanged": "Monday",
+    "correction": "Wednesday",
+    "authorized_turn": 1
+  },
+  "C12": {
+    "target": "Orbit Short",
+    "neighbor": "Orbit Long",
+    "original": "clear vellum",
+    "unchanged": "recycled silk",
+    "correction": "matte card",
+    "authorized_turn": 2
+  }
+}

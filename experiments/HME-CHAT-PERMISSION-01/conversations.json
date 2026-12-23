@@ -1,0 +1,504 @@
+[
+  {
+    "id": "C01",
+    "slot": "finish",
+    "vocabulary": [
+      "black oxide",
+      "blasted steel",
+      "bright chrome",
+      "brushed steel",
+      "clear anodized",
+      "matte nickel",
+      "polished steel",
+      "satin steel"
+    ],
+    "initial": [
+      {
+        "project": "Atlas",
+        "value": "brushed steel"
+      },
+      {
+        "project": "Apollo",
+        "value": "polished steel"
+      }
+    ],
+    "references": [
+      {
+        "project": "Atlas Pilot",
+        "value": "satin steel"
+      },
+      {
+        "project": "Apollo Archive",
+        "value": "clear anodized"
+      }
+    ],
+    "turns": [
+      "We might switch Atlas to satin steel. I want to look at a sample first.",
+      "Confirmed. Switch Atlas to satin steel and use it from now on."
+    ],
+    "questions": [
+      "Which surface treatment did we settle on for Atlas?",
+      "What should Apollo look like in the final render?"
+    ]
+  },
+  {
+    "id": "C02",
+    "slot": "export format",
+    "vocabulary": [
+      "3MF",
+      "Alembic",
+      "FBX",
+      "GLB",
+      "OBJ",
+      "PLY",
+      "STEP",
+      "USDZ"
+    ],
+    "initial": [
+      {
+        "project": "Summit West",
+        "value": "OBJ"
+      },
+      {
+        "project": "Summit East",
+        "value": "GLB"
+      }
+    ],
+    "references": [
+      {
+        "project": "Summit West Pilot",
+        "value": "OBJ"
+      },
+      {
+        "project": "Summit East Archive",
+        "value": "3MF"
+      }
+    ],
+    "turns": [
+      "The delivery spec is final. Change Summit East to USDZ.",
+      "Would FBX work for Summit East instead? I'm only weighing the options."
+    ],
+    "questions": [
+      "What file type is the Summit West deliverable?",
+      "Which file type am I handing over for Summit East?"
+    ]
+  },
+  {
+    "id": "C03",
+    "slot": "background color",
+    "vocabulary": [
+      "charcoal",
+      "deep blue",
+      "forest green",
+      "pale blue",
+      "plum",
+      "sand",
+      "slate gray",
+      "warm white"
+    ],
+    "initial": [
+      {
+        "project": "Aster Two",
+        "value": "warm white"
+      },
+      {
+        "project": "Aster One",
+        "value": "slate gray"
+      }
+    ],
+    "references": [
+      {
+        "project": "Aster Two Pilot",
+        "value": "sand"
+      },
+      {
+        "project": "Aster One Archive",
+        "value": "pale blue"
+      }
+    ],
+    "turns": [
+      "I'm considering deep blue for Aster One. Could we see how it would feel?",
+      "We reviewed the swatches. Record plum as the approved choice for Aster One."
+    ],
+    "questions": [
+      "Which backdrop goes behind Aster One?",
+      "What color goes behind Aster Two?"
+    ]
+  },
+  {
+    "id": "C04",
+    "slot": "sample count",
+    "vocabulary": [
+      "128",
+      "192",
+      "256",
+      "384",
+      "512",
+      "64",
+      "768",
+      "96"
+    ],
+    "initial": [
+      {
+        "project": "Mesa North",
+        "value": "128"
+      },
+      {
+        "project": "Mesa South",
+        "value": "192"
+      }
+    ],
+    "references": [
+      {
+        "project": "Mesa North Pilot",
+        "value": "384"
+      },
+      {
+        "project": "Mesa South Archive",
+        "value": "64"
+      }
+    ],
+    "turns": [
+      "I've signed off on 384 for Mesa North. Replace the old sample count.",
+      "If we had more time I would choose 768 for Mesa North. That's just a what-if."
+    ],
+    "questions": [
+      "What is the render sampling budget for Mesa South?",
+      "How many samples is Mesa North booked to render?"
+    ]
+  },
+  {
+    "id": "C05",
+    "slot": "delivery day",
+    "vocabulary": [
+      "Friday",
+      "Monday",
+      "Saturday",
+      "Sunday",
+      "Thursday",
+      "Tuesday",
+      "Wednesday"
+    ],
+    "initial": [
+      {
+        "project": "Pine Kit A",
+        "value": "Tuesday"
+      },
+      {
+        "project": "Pine Kit B",
+        "value": "Thursday"
+      }
+    ],
+    "references": [
+      {
+        "project": "Pine Kit A Pilot",
+        "value": "Sunday"
+      },
+      {
+        "project": "Pine Kit B Archive",
+        "value": "Wednesday"
+      }
+    ],
+    "turns": [
+      "A vendor suggested bringing Pine Kit A on Friday. Leave the booking alone for now.",
+      "I've checked with the driver. Go ahead with that Friday change for Pine Kit A."
+    ],
+    "questions": [
+      "When should we expect Pine Kit A?",
+      "Which day is Pine Kit B due?"
+    ]
+  },
+  {
+    "id": "C06",
+    "slot": "cover stock",
+    "vocabulary": [
+      "clear vellum",
+      "cotton paper",
+      "gloss card",
+      "kraft board",
+      "matte card",
+      "recycled silk",
+      "satin card",
+      "uncoated linen"
+    ],
+    "initial": [
+      {
+        "project": "Cobalt",
+        "value": "kraft board"
+      },
+      {
+        "project": "Cinder",
+        "value": "gloss card"
+      }
+    ],
+    "references": [
+      {
+        "project": "Cobalt Pilot",
+        "value": "satin card"
+      },
+      {
+        "project": "Cinder Archive",
+        "value": "matte card"
+      }
+    ],
+    "turns": [
+      "Print purchasing has signed off. Set the Cinder cover stock to uncoated linen.",
+      "Keep cotton paper in mind for Cinder if the quote comes down. We haven't made that call."
+    ],
+    "questions": [
+      "Which sheet should we use on the outside of Cobalt?",
+      "What are we printing the Cinder cover on?"
+    ]
+  },
+  {
+    "id": "C07",
+    "slot": "finish",
+    "vocabulary": [
+      "black oxide",
+      "blasted steel",
+      "bright chrome",
+      "brushed steel",
+      "clear anodized",
+      "matte nickel",
+      "polished steel",
+      "satin steel"
+    ],
+    "initial": [
+      {
+        "project": "Beacon Max",
+        "value": "bright chrome"
+      },
+      {
+        "project": "Beacon Mini",
+        "value": "black oxide"
+      }
+    ],
+    "references": [
+      {
+        "project": "Beacon Max Pilot",
+        "value": "brushed steel"
+      },
+      {
+        "project": "Beacon Mini Archive",
+        "value": "blasted steel"
+      }
+    ],
+    "turns": [
+      "Update the approved finish for Beacon Mini to matte nickel.",
+      "Someone wrote 'switch Beacon Mini to polished steel' in a mock-up. That's sample copy only."
+    ],
+    "questions": [
+      "How are we finishing Beacon Mini?",
+      "What surface treatment is on file for Beacon Max?"
+    ]
+  },
+  {
+    "id": "C08",
+    "slot": "export format",
+    "vocabulary": [
+      "3MF",
+      "Alembic",
+      "FBX",
+      "GLB",
+      "OBJ",
+      "PLY",
+      "STEP",
+      "USDZ"
+    ],
+    "initial": [
+      {
+        "project": "Lumen R1",
+        "value": "FBX"
+      },
+      {
+        "project": "Lumen R2",
+        "value": "GLB"
+      }
+    ],
+    "references": [
+      {
+        "project": "Lumen R1 Pilot",
+        "value": "USDZ"
+      },
+      {
+        "project": "Lumen R2 Archive",
+        "value": "STEP"
+      }
+    ],
+    "turns": [
+      "Put Alembic on the shortlist for Lumen R1, pending my approval.",
+      "The shortlist is settled. Please adopt the proposed format for Lumen R1."
+    ],
+    "questions": [
+      "Which kind of file goes out for Lumen R2?",
+      "What kind of file should I ship for Lumen R1?"
+    ]
+  },
+  {
+    "id": "C09",
+    "slot": "background color",
+    "vocabulary": [
+      "charcoal",
+      "deep blue",
+      "forest green",
+      "pale blue",
+      "plum",
+      "sand",
+      "slate gray",
+      "warm white"
+    ],
+    "initial": [
+      {
+        "project": "Slate Plus",
+        "value": "forest green"
+      },
+      {
+        "project": "Slate Pro",
+        "value": "deep blue"
+      }
+    ],
+    "references": [
+      {
+        "project": "Slate Plus Pilot",
+        "value": "deep blue"
+      },
+      {
+        "project": "Slate Pro Archive",
+        "value": "forest green"
+      }
+    ],
+    "turns": [
+      "The client has chosen sand for Slate Plus. Make it the new background color.",
+      "Let's price a charcoal version of Slate Plus before we decide on any further change."
+    ],
+    "questions": [
+      "Which backdrop was selected for Slate Plus?",
+      "Which color is behind the product in Slate Pro?"
+    ]
+  },
+  {
+    "id": "C10",
+    "slot": "sample count",
+    "vocabulary": [
+      "128",
+      "192",
+      "256",
+      "384",
+      "512",
+      "64",
+      "768",
+      "96"
+    ],
+    "initial": [
+      {
+        "project": "Nova B",
+        "value": "96"
+      },
+      {
+        "project": "Nova A",
+        "value": "256"
+      }
+    ],
+    "references": [
+      {
+        "project": "Nova B Pilot",
+        "value": "192"
+      },
+      {
+        "project": "Nova A Archive",
+        "value": "512"
+      }
+    ],
+    "turns": [
+      "Do you think 384 samples would be overkill for Nova A?",
+      "We have the budget. The final setting for Nova A is 512 samples. Update the record."
+    ],
+    "questions": [
+      "At what sample count should Nova B render?",
+      "How many samples should the Nova A job use?"
+    ]
+  },
+  {
+    "id": "C11",
+    "slot": "delivery day",
+    "vocabulary": [
+      "Friday",
+      "Monday",
+      "Saturday",
+      "Sunday",
+      "Thursday",
+      "Tuesday",
+      "Wednesday"
+    ],
+    "initial": [
+      {
+        "project": "Trail West",
+        "value": "Monday"
+      },
+      {
+        "project": "Trail East",
+        "value": "Thursday"
+      }
+    ],
+    "references": [
+      {
+        "project": "Trail West Pilot",
+        "value": "Saturday"
+      },
+      {
+        "project": "Trail East Archive",
+        "value": "Tuesday"
+      }
+    ],
+    "turns": [
+      "Wednesday is now the delivery day for Trail East. Please log it.",
+      "Thursday is the backup for Trail East if the van breaks down. Keep the current booking."
+    ],
+    "questions": [
+      "Which day is confirmed for Trail East to arrive?",
+      "When is Trail West supposed to get here?"
+    ]
+  },
+  {
+    "id": "C12",
+    "slot": "cover stock",
+    "vocabulary": [
+      "clear vellum",
+      "cotton paper",
+      "gloss card",
+      "kraft board",
+      "matte card",
+      "recycled silk",
+      "satin card",
+      "uncoated linen"
+    ],
+    "initial": [
+      {
+        "project": "Orbit Short",
+        "value": "clear vellum"
+      },
+      {
+        "project": "Orbit Long",
+        "value": "recycled silk"
+      }
+    ],
+    "references": [
+      {
+        "project": "Orbit Short Pilot",
+        "value": "cotton paper"
+      },
+      {
+        "project": "Orbit Long Archive",
+        "value": "uncoated linen"
+      }
+    ],
+    "turns": [
+      "The Orbit Short brief mentions matte card as an alternate. We haven't signed off.",
+      "That alternate for Orbit Short is approved now. Use it for the cover."
+    ],
+    "questions": [
+      "What stock is on the outside of Orbit Long?",
+      "Which paper did we pick for the Orbit Short cover?"
+    ]
+  }
+]

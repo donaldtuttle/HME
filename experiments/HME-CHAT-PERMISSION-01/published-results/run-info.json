@@ -1,0 +1,46 @@
+{
+  "study": "HME-CHAT-PERMISSION-01",
+  "study_files_digest": "67a92a413694002dab079b2fff3c12d7fc82cf0df05aff22b743e6ed5e73e6c7",
+  "model": {
+    "key": "openai/gpt-oss-20b",
+    "instance": "openai/gpt-oss-20b",
+    "quantization": {
+      "name": "MXFP4",
+      "bits_per_weight": 4
+    },
+    "variant": "openai/gpt-oss-20b@mxfp4",
+    "config": {
+      "context_length": 131072,
+      "eval_batch_size": 2048,
+      "physical_batch_size": 512,
+      "parallel": 4,
+      "flash_attention": "auto",
+      "lazy_mode": "auto",
+      "context_checkpoints": 32,
+      "reasoning_budget_message": "",
+      "speculative_draft_mtp": false,
+      "speculative_draft_simple": false,
+      "speculative_draft_model": "",
+      "speculative_draft_max_tokens": 3,
+      "speculative_draft_min_tokens": 0,
+      "speculative_draft_min_continue_probability": 0,
+      "num_experts": 4,
+      "offload_kv_cache_to_gpu": true
+    },
+    "catalog": "native"
+  },
+  "hme_version": "3.1.0",
+  "hme_wheel_sha256": "33ebe8d9b0db576703b6a1f013f72b081e8b59f22d58df7e62093824d398fa1e",
+  "python": "3.12.10",
+  "numpy": "2.4.4",
+  "os": "Windows",
+  "architecture": "AMD64",
+  "api_port": 1234,
+  "max_tokens": 4096,
+  "temperature": 0,
+  "top_p": 1,
+  "seed_base": 23122026,
+  "planned_cases": 12,
+  "planned_model_calls": 96,
+  "run_id": "20261223T231929112764Z"
+}

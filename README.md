@@ -17,6 +17,8 @@ same question again. You can then measure what the shared patterns contributed.
 
 ## What the experiments tell us
 
+- **Remembering a correction in a chatbot.** In 12 scripted conversations, GPT-OSS 20B had to remember a project change and keep a similar project's fact straight. It answered both final questions correctly in **2 of 12 cases with HME** and **10 of 12 with plain records**. Both stores received the same write decisions. [Read the study and run it locally](experiments/HME-CHAT-PERMISSION-01/)
+
 - **Finding an item.** For the noisy numeric records tested here, start with ordinary nearest-neighbor
   search. It compares the clue directly with each saved record. Adding the grid showed no
   reliable improvement in these tests. In the [keyboard study](#keyboard-recall-listening-study),

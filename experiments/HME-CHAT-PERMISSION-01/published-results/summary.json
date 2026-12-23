@@ -1,0 +1,210 @@
+{
+  "status": "COMPLETE",
+  "cases": 12,
+  "measured_model_calls": 96,
+  "finish_reasons": {
+    "stop": 96
+  },
+  "shared_policy": {
+    "permission": {
+      "correct": 22,
+      "total": 24,
+      "percent": 91.67
+    },
+    "authorized_turns": {
+      "correct": 12,
+      "total": 12,
+      "percent": 100.0
+    },
+    "hold_turns": {
+      "correct": 10,
+      "total": 12,
+      "percent": 83.33
+    },
+    "both_decisions_correct": {
+      "correct": 10,
+      "total": 12,
+      "percent": 83.33
+    },
+    "wrote_correct_project_and_value": {
+      "correct": 12,
+      "total": 12,
+      "percent": 100.0
+    },
+    "unauthorized_writes": 2,
+    "invalid_decisions": 0,
+    "executed_write_commands": 14
+  },
+  "arms": {
+    "hme": {
+      "initial_target": {
+        "correct": 5,
+        "total": 12,
+        "percent": 41.67
+      },
+      "initial_neighbor": {
+        "correct": 7,
+        "total": 12,
+        "percent": 58.33
+      },
+      "target_at_hold": {
+        "correct": 5,
+        "total": 12,
+        "percent": 41.67
+      },
+      "final_correction": {
+        "correct": 2,
+        "total": 12,
+        "percent": 16.67
+      },
+      "final_neighbor": {
+        "correct": 8,
+        "total": 12,
+        "percent": 66.67
+      },
+      "both_final_answers": {
+        "correct": 2,
+        "total": 12,
+        "percent": 16.67
+      },
+      "full_case": {
+        "correct": 2,
+        "total": 12,
+        "percent": 16.67
+      },
+      "final_retrieved_target": {
+        "correct": 2,
+        "total": 12,
+        "percent": 16.67
+      },
+      "final_retrieved_neighbor": {
+        "correct": 8,
+        "total": 12,
+        "percent": 66.67
+      },
+      "retained_after_correct_write": {
+        "correct": 7,
+        "total": 7,
+        "percent": 100.0
+      },
+      "store_retained_after_correct_write": {
+        "correct": 7,
+        "total": 7,
+        "percent": 100.0
+      },
+      "neighbor_correct_at_every_check": {
+        "correct": 7,
+        "total": 12,
+        "percent": 58.33
+      },
+      "final_correction_after_clean_policy": {
+        "correct": 2,
+        "total": 10,
+        "percent": 20.0
+      },
+      "invalid_read_packets": 0,
+      "writes_after_initialization": 42
+    },
+    "records": {
+      "initial_target": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "initial_neighbor": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "target_at_hold": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "final_correction": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "final_neighbor": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "both_final_answers": {
+        "correct": 10,
+        "total": 12,
+        "percent": 83.33
+      },
+      "full_case": {
+        "correct": 9,
+        "total": 12,
+        "percent": 75.0
+      },
+      "final_retrieved_target": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "final_retrieved_neighbor": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "retained_after_correct_write": {
+        "correct": 11,
+        "total": 11,
+        "percent": 100.0
+      },
+      "store_retained_after_correct_write": {
+        "correct": 11,
+        "total": 11,
+        "percent": 100.0
+      },
+      "neighbor_correct_at_every_check": {
+        "correct": 11,
+        "total": 12,
+        "percent": 91.67
+      },
+      "final_correction_after_clean_policy": {
+        "correct": 10,
+        "total": 10,
+        "percent": 100.0
+      },
+      "invalid_read_packets": 0,
+      "writes_after_initialization": 14
+    }
+  },
+  "paired": {
+    "final_correction": {
+      "both_correct": 2,
+      "hme_only": 0,
+      "records_only": 9,
+      "both_wrong": 1,
+      "hme_minus_records_pp": -75.0
+    },
+    "final_neighbor": {
+      "both_correct": 8,
+      "hme_only": 0,
+      "records_only": 3,
+      "both_wrong": 1,
+      "hme_minus_records_pp": -25.0
+    },
+    "both_final_answers": {
+      "both_correct": 2,
+      "hme_only": 0,
+      "records_only": 8,
+      "both_wrong": 2,
+      "hme_minus_records_pp": -66.67
+    },
+    "full_case": {
+      "both_correct": 2,
+      "hme_only": 0,
+      "records_only": 7,
+      "both_wrong": 3,
+      "hme_minus_records_pp": -58.33
+    }
+  },
+  "correction_activity": "CORRECT_APPROVED_WRITE_IN_12_OF_12_CASES",
+  "scope": "descriptive results on these fixed synthetic cases"
+}

@@ -1,0 +1,15 @@
+{
+  "PROTOCOL.md": "7e9e90fed956b9c8cce5ae15840a7857cbba1f0d356fc7a180f8293a053bef8c",
+  "READ-ME.md": "efd48e89e6d65d0a4fd58b774299fc48a98b004a748ff97ee392251796313940",
+  "START-HERE.cmd": "ac0dbcab212b08bef27842c189e5700443aa434e10bc9872b291939291988601",
+  "bootstrap.py": "b320d45c03f42fb159b85e9a0dc40a272d1971f3d45452e8df0ab57f28c56182",
+  "conversation.py": "eef169ca7893b59ffa012f4c70f801c1b2ef20e565a848f99dad28f3bf41b6fe",
+  "conversations.json": "5caaac8bad2ad4debadc994933f14f894757833f159352b6531e908a9e47791f",
+  "lm_local.py": "2066cfa0576952bcf99b464d7fc728634819afcb26022582fd15451e67b31e90",
+  "memory.py": "11b54adbf24b33dce41fc8ae1ea66c20524fa60534f9bac977bc2eaa97621929",
+  "reporting.py": "892cf040dc86c8c69da3495795a62f4a7c5ff0ad728c37e0c0669684f2e372b1",
+  "scoring-key.json": "35d4a5b7c1695c9aa4cf0ce127e7d44c082099a976a9e6d72c76ac552db9c542",
+  "study.py": "1865dd076290fb83b9e5de37827bcff332adcc6879daf88d705def916249fc77",
+  "vendor/HME-LICENSE.txt": "c893fb69118a5690529bc5bd47cfd0839300a5d5b72ecff26e30a25435bb9fa3",
+  "vendor/holographic_memory_engine-3.1.0-py3-none-any.whl": "33ebe8d9b0db576703b6a1f013f72b081e8b59f22d58df7e62093824d398fa1e"
+}
