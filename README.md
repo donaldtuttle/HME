@@ -79,6 +79,8 @@ assert memory.write_count == 6  # two edits, three physical writes each
 
 Keys and values are equal-length real vectors. Keys are normalized internally and must be nonzero. An empty memory predicts zeros. `predict` returns continuous scores; for sign-word recall, decode scores ≥ 0 as +1. Edits to similar keys can change each other's predictions. The three-write rule was evaluated on immediate recall of synthetic 64-bit associations. Use `save(path)` and `CorrectiveAssociations.load(path)` to continue editing. Loading an existing native checkpoint assumes it was written with the same equal-width key/value layout, with Hann windowing and decay disabled.
 
+The three corrections use the Widrow–Hoff delta rule. Yang Liu, Zhenwei Wang, and the Delta3R team’s work on updating memory during streaming 3D reconstruction prompted this experiment. In a separate HME sweep, an experimental edit protected one known neighbor by changing the direction of each correction. At cosine similarity 0.82, the neighbor still had 100% exact recall on noisy queries, while the other ten words lost 1.35 percentage points of recall relative to the three-write rule above. [Study design, results, and research credits](docs/RELATED_WORK.md#protected-neighbor-similarity-sweep)
+
 ## What runs
 
 | Component | Current implementation |
