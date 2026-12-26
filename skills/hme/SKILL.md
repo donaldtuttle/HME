@@ -1,11 +1,27 @@
 ---
 name: hme
 description: Use Holographic Memory Engine for standalone numeric or symbolic item storage, similarity-ranked retrieval, artifact provenance, lineage inspection, noise tests, and field-versus-ledger ablations with the hme_engine Python API.
+metadata:
+  version: "3.1.0"
 ---
 
 # Holographic Memory Engine
 
 Use the standalone `hme_engine` module and `HMEEngine` class. Require Python 3.10+ and NumPy. Respect the repository's proprietary evaluation license; see `LICENSE.txt`. Read [Architecture](references/architecture.md) before interpreting results.
+
+## Set up HME 3.1.0
+
+This skill includes all five Python modules. The [evaluation license](LICENSE.txt) permits non-commercial testing and evaluation only. Keep copies private with their notices. Exclude this skill from shared project commits. Do not deploy it in production or redistribute it.
+
+Use Python 3.10+ in a new virtual environment outside the skill folder. From the directory containing this SKILL.md and [package configuration](pyproject.toml), run the following once with that environment active. Pip resolves NumPy 1.24+ and the build tools.
+
+```sh
+python -m pip install .
+python -m pip check
+python -m hme_engine --self-test
+```
+
+Run examples with the same interpreter in a separate work directory. If package installation is unavailable, use the bundled scripts directory with an interpreter that already has NumPy. Run `python scripts/hme_engine.py --self-test` from the skill folder and put the absolute scripts directory on the Python import path for the example. Report missing dependencies if the check fails.
 
 ## Run a memory task
 
@@ -36,7 +52,7 @@ reported 95% interval of [-0.57, +0.21]. The observed difference stayed within
 - Numeric identity-retrieval benchmarks: use exact signed-cosine NN as the reference method; do not present default HME as the retrieval baseline.
 - HME numeric experiments: consider `HMEConfig(use_hann_window=False)`. Signed HME scoring remains an experimental ablation, not a supported API option.
 
-See the README HME-NN-3 section and the raw-vector report before running a retrieval comparison.
+See the [repository README](https://github.com/donaldtuttle/HME#readme) HME-NN-3 section and the raw-vector report before running a retrieval comparison.
 
 - Use `operation="write"` by default. Use `strength` and `write_weight` to control the stored gain.
 - Inspect `result.outcome`, `result.rejected`, `result.hits`, and `result.relevance_score` together.
@@ -57,7 +73,7 @@ For experimental readers, record every address, codebook and cache available at
 query time. Verify any claim of zero payload reads. Report record selection,
 payload reconstruction and citation-supported decisions separately.
 
-Pin the source, environment, dimensions, seeds, and input corpus. Run `python hme_engine.py --self-test`, `python -m pytest -q`, and the repository's `tests/hme_independent_audit.py --engine ./hme_engine.py` as applicable. Distinguish a historical saved report from a rerun.
+Pin the source, environment, dimensions, seeds, and input corpus. Use the installed self-test above. The full test suite and independent audit require a separate [research checkout](https://github.com/donaldtuttle/HME) with test dependencies. Distinguish a historical saved report from a rerun.
 
 For comparisons, give all methods identical queries, preprocessing, positional information, and storage budgets, including cached vectors and patterns. Fit any probability calibration on separate data before evaluating held-out correctness.
 

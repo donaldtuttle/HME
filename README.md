@@ -16,7 +16,21 @@ From your agent project directory, run:
 npx skills add https://github.com/donaldtuttle/HME/tree/main/skills/hme --skill hme
 ```
 
-Installs the current HME v3 instructions, not the archived v2.2 skill. Executing memory experiments additionally requires the repository's Python package and NumPy; see the existing setup steps. The evaluation license travels with the skill.
+**Proprietary, non-commercial evaluation only.** The [license](LICENSE) travels with the skill. Keep local installs out of published projects. Commercial use, production use and redistribution are outside the evaluation license.
+
+The [portable skill](skills/hme/SKILL.md) contains the HME 3.1.0 Python package. You can use it without another checkout. The skills CLI copies the code. Pip installs it into your Python environment.
+
+For Python 3.10+, start in your agent project. Replace the sample path with the directory printed by the installer if your agent uses a different location.
+
+```sh
+python -m venv .venv-hme
+# Activate this environment, then install from the local skill directory.
+python -m pip install "./.agents/skills/hme"
+python -m pip check
+python -m hme_engine --self-test
+```
+
+For maintainers, edit the canonical package first, then run `python scripts/sync_skill.py` to refresh the portable copy. The test suite checks the files and the version against the source. Regenerate the payload inventory with `python scripts/update_manifest.py` after staging.
 
 ## How it works
 
