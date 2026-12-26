@@ -7,6 +7,16 @@
 
 HME is a Python research tool for studying a practical memory problem. Suppose the finish on the Atlas project changes to satin steel, while the similar Apollo project stays polished. Can a program update Atlas, leave Apollo alone, and give both answers when someone asks in different words?
 
+## Install the agent skill with skills.sh
+
+From your agent project directory, run:
+
+```sh
+npx skills add https://github.com/donaldtuttle/HME/tree/main/skills/hme --skill hme
+```
+
+Installs the current HME v3 instructions, not the archived v2.2 skill. Executing memory experiments additionally requires the repository's Python package and NumPy; see the existing setup steps. The evaluation license travels with the skill.
+
 ## How it works
 
 The default engine turns a sequence of numbers into a pattern and adds it to a shared grid called the **field**. Many items can contribute to the same region. A separate **ledger** keeps each item's ID, processed values, pattern and position. When you ask for a match, the engine ranks the ledger entries using the clue, the requested position and each entry's agreement with the field. You can erase the field and ask again with exactly the same records. That lets you count which answers the shared pattern helped and which it hurt.
