@@ -28,3 +28,13 @@ class PortableSkillTests(unittest.TestCase):
         for link in re.findall(r"\]\(([^)]+)\)", doc):
             if "://" not in link:
                 self.assertTrue((SYNC["SKILL"] / link).is_file(), link)
+
+    def test_license_metadata_uses_spdx(self):
+        # Setuptools ends support for the older table and classifiers in February 2027.
+        for path in (ROOT / "pyproject.toml", SYNC["SKILL"] / "pyproject.toml"):
+            project = path.read_text(encoding="utf-8")
+            self.assertRegex(project, r'(?m)^license = "[^"]+"$')
+            self.assertNotIn("License ::", project)
+            files = re.search(r"^license-files = \[(.+)\]$", project, re.MULTILINE).group(1)
+            for name in re.findall(r'"([^"]+)"', files):
+                self.assertTrue((path.parent / name).is_file(), name)

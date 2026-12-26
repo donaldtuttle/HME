@@ -24,8 +24,9 @@ For Python 3.10+, start in your agent project. Replace the sample path with the 
 
 ```sh
 python -m venv .venv-hme
-# Activate this environment, then install from the local skill directory.
-python -m pip install "./.agents/skills/hme"
+# Activate this environment, then build from a copy so the installed skill stays unchanged.
+cp -R "./.agents/skills/hme" "$VIRTUAL_ENV/hme-src"
+python -m pip install "$VIRTUAL_ENV/hme-src"
 python -m pip check
 python -m hme_engine --self-test
 ```
