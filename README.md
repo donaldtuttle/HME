@@ -1,5 +1,6 @@
 # Holographic Memory Engine (HME)
 
+[![skills.sh](https://skills.sh/b/donaldtuttle/HME)](https://skills.sh/donaldtuttle/hme)
 [![Tests](https://github.com/donaldtuttle/HME/actions/workflows/test.yml/badge.svg)](https://github.com/donaldtuttle/HME/actions/workflows/test.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-2563EB)
