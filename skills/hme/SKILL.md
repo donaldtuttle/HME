@@ -13,17 +13,36 @@ Use the standalone `hme_engine` module and `HMEEngine` class. Require Python 3.1
 
 This skill includes all five Python modules. The [evaluation license](LICENSE.txt) permits non-commercial testing and evaluation only. Keep copies private with their notices. Exclude this skill from shared project commits. Do not deploy it in production or redistribute it.
 
-Use Python 3.10+ in a new virtual environment outside the skill folder. From the directory containing this SKILL.md and [package configuration](pyproject.toml), run the following once with that environment active. Pip resolves NumPy 1.24+ and the build tools. Build from a copy inside the environment. Building in place leaves files that the skills CLI reports as local changes.
+Use Python 3.10+ and activate a virtual environment outside the skill folder. Start in the installed directory containing SKILL.md and [pyproject.toml](pyproject.toml). Use a fresh build copy for each install or upgrade. This keeps build files out of the skill and prevents a previous copy from shadowing an update.
+
+In a POSIX shell, run
 
 ```sh
-cp -R . "$VIRTUAL_ENV/hme-src"
-cd "$VIRTUAL_ENV/hme-src"
-python -m pip install .
+(
+  set -e
+  build_dir=$(mktemp -d "${VIRTUAL_ENV:?Activate your virtual environment}/hme-src.XXXXXXXX")
+  cp -R . "$build_dir/"
+  cd "$build_dir"
+  python -m pip install .
+  python -m pip check
+  python -m hme_engine --self-test
+)
+```
+
+In PowerShell, run
+
+```powershell
+if (-not $env:VIRTUAL_ENV) { throw "Activate your virtual environment first" }
+$buildDir = Join-Path $env:VIRTUAL_ENV ("hme-src." + [guid]::NewGuid().ToString("N"))
+Copy-Item -LiteralPath . -Destination $buildDir -Recurse -ErrorAction Stop
+python -m pip install "$buildDir"
+if ($LASTEXITCODE -ne 0) { throw "Package installation failed" }
 python -m pip check
+if ($LASTEXITCODE -ne 0) { throw "Dependency check failed" }
 python -m hme_engine --self-test
 ```
 
-In PowerShell, copy with `Copy-Item -Recurse . "$env:VIRTUAL_ENV\hme-src"` and change to that folder.
+Pip resolves NumPy 1.24+ and the build tools.
 
 Run examples with the same interpreter in a separate work directory. If package installation is unavailable, use the bundled scripts directory with an interpreter that already has NumPy. Run `python scripts/hme_engine.py --self-test` from the skill folder and put the absolute scripts directory on the Python import path for the example. Report missing dependencies if the check fails.
 
