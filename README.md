@@ -20,15 +20,22 @@ npx skills add https://github.com/donaldtuttle/HME/tree/main/skills/hme --skill 
 
 The [portable skill](skills/hme/SKILL.md) contains the HME 3.1.0 Python package. You can use it without another checkout. The skills CLI copies the code. Pip installs it into your Python environment.
 
-For Python 3.10+, start in your agent project. Replace the sample path with the directory printed by the installer if your agent uses a different location.
+Use Python 3.10+ from your agent project. In a POSIX shell, adjust the sample skill path to match the install location. See the [skill setup](skills/hme/SKILL.md) for PowerShell.
 
 ```sh
-python -m venv .venv-hme
-# Activate this environment, then install from the local skill directory.
-python -m pip install "./.agents/skills/hme"
-python -m pip check
-python -m hme_engine --self-test
+(
+  set -e
+  python -m venv .venv-hme
+  . .venv-hme/bin/activate
+  build_dir=$(mktemp -d "$VIRTUAL_ENV/hme-src.XXXXXXXX")
+  cp -R "./.agents/skills/hme/." "$build_dir/"
+  python -m pip install "$build_dir"
+  python -m pip check
+  python -m hme_engine --self-test
+)
 ```
+
+The commands run in a subshell. For subsequent work, activate the environment with `. .venv-hme/bin/activate`.
 
 For maintainers, edit the canonical package first, then run `python scripts/sync_skill.py` to refresh the portable copy. The test suite checks the files and the version against the source. Regenerate the payload inventory with `python scripts/update_manifest.py` after staging.
 

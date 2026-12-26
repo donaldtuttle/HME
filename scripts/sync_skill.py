@@ -9,7 +9,7 @@ SKILL = ROOT / "skills/hme"
 def payload():
     metadata = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     metadata = metadata.replace('readme = "README.md"', 'readme = "SKILL.md"')
-    metadata = metadata.replace('file = "LICENSE"', 'file = "LICENSE.txt"')
+    metadata = metadata.replace('["LICENSE", "LICENSE-NOTICE.md", "NOTICE.md"]', '["LICENSE.txt"]')
     metadata = metadata.replace('[tool.setuptools]\n', '[tool.setuptools]\npackage-dir = {"" = "scripts"}\n')
     yield "pyproject.toml", metadata.encode("utf-8")
     yield "LICENSE.txt", (ROOT / "LICENSE").read_bytes()

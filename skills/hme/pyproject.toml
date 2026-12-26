@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,12 +7,12 @@ name = "holographic-memory-engine"
 version = "3.1.0"
 description = "Standalone FFT-pattern associative memory with an artifact ledger and ranked retrieval"
 readme = "SKILL.md"
-license = {file = "LICENSE.txt"}
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE.txt"]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 classifiers = [
   "Development Status :: 3 - Alpha",
-  "License :: Other/Proprietary License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
