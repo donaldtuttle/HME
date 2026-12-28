@@ -5,12 +5,14 @@ on:
     paths:
       - "demos/hme-plate/**"
       - "demos/keyboard-recall/**"
+      - "demos/scratch-the-plate/**"
       - "hme_engine.py"
       - ".github/workflows/hme-plate.yml"
   pull_request:
     paths:
       - "demos/hme-plate/**"
       - "demos/keyboard-recall/**"
+      - "demos/scratch-the-plate/**"
       - "hme_engine.py"
       - ".github/workflows/hme-plate.yml"
   workflow_dispatch:
@@ -49,6 +51,11 @@ jobs:
           npm run test:sites
       - name: Include keyboard recall listening study
         run: cp -R ../keyboard-recall dist/client/keyboard-recall
+      - name: Verify and package Scratch the Plate
+        run: |
+          node --test ../scratch-the-plate/tools/check.test.cjs
+          mkdir -p dist/client/scratch-the-plate
+          cp ../scratch-the-plate/{index.html,plates.json,standalone.html} dist/client/scratch-the-plate/
       - name: Retain static demo and parity results
         uses: actions/upload-artifact@v4
         with:

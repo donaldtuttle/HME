@@ -45,7 +45,7 @@ The default engine turns a sequence of numbers into a pattern and adds it to a s
 
 The chatbot experiment used a different path. It stored the relationship between a project and its value in the field. To change Atlas, it made three small corrections in a direction chosen to preserve Apollo's response at its known key. To answer a question, it converted the wording into numbers, read the field and checked whether the result matched one of the allowed values. The comparison store used the same question to find the closest project record, then returned the value in that record. Both ran outside the language model. [Chatbot protocol](experiments/HME-CHAT-PERMISSION-01/PROTOCOL.md) · [Default engine details](#how-hme-chooses-a-match)
 
-[Listen to the keyboard study](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Try the field in your browser](https://donaldtuttle.github.io/HME/) · [Run HME locally](#quick-start)
+[Play Scratch the Plate](https://donaldtuttle.github.io/HME/scratch-the-plate/) · [Listen to the keyboard study](https://donaldtuttle.github.io/HME/keyboard-recall/) · [Try the field in your browser](https://donaldtuttle.github.io/HME/) · [Run HME locally](#quick-start)
 
 ## What the experiments tell us
 
@@ -512,6 +512,11 @@ for every method. The reports include raw observations and reproduction commands
 
 ## Browser demos and conversation studies
 
+- **[Scratch the Plate](https://donaldtuttle.github.io/HME/scratch-the-plate/)** lets you erase
+  parts of nine synth waves and hear what the remaining cells can reconstruct. Compare
+  scattered damage with a deep scratch, then overlap the tiles. HME wrote the fields.
+  A [custom browser reader](demos/scratch-the-plate/) knows the tile positions and missing
+  cells and works without the ledger.
 - **[HME Plate](https://donaldtuttle.github.io/HME/)** runs the memory calculations in your browser.
   Store a pattern, add noise and try removing the grid or the records. The [browser code](demos/hme-plate/README.md)
   matched Python on [26 numeric cases](demos/hme-plate/verification.md) and passed automated

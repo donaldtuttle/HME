@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scratch the Plate · HME</title>
+<meta name="description" content="Play nine synth waves stored in one HME field. Scratch the plate, listen to what survives and compare waveform recovery across three packing densities.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dcdcd8,#1b1b1a);--ink:light-dark(#141413,#efeeea);--soft:light-dark(#4a4a46,#b4b3ac);--panel:light-dark(#f4f4f1,#282826);--line:light-dark(#b3b3ad,#4a4a46);--hot:light-dark(#d2320a,#ff6a3d);--onhot:light-dark(#fff,#1b1b1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font:600 clamp(34px,6vw,52px)/1.02 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;text-wrap:balance}h2{font-size:clamp(28px,4vw,38px)}
+p{margin:0;max-width:64ch}
+.band{padding:clamp(18px,3vw,44px) max(16px,4vw)}.in{max-width:1180px;margin:auto}
+button{font:500 16px/1.1 Barlow,Arial,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:grid;gap:14px 36px;grid-template-columns:minmax(0,1fr)}
+a{color:inherit;text-underline-offset:3px}
+.top header{display:grid;gap:6px}.top header small{font-size:13px;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+button:disabled{cursor:wait;opacity:.6}
+@media(max-width:400px){.row button{font-size:14px;padding-inline:3px}.row{gap:5px}}
+.top header p{color:var(--soft)}
+#wrap{position:relative;width:100%;aspect-ratio:1;border-radius:5px;overflow:hidden;background:#222;box-shadow:0 1px 0 #fff6 inset,0 22px 34px -16px #0009;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#plate{width:100%;height:100%;display:block}
+#sel{position:absolute;width:33.333%;height:33.333%;border:2px solid #fff;outline:1px solid #000a;border-radius:3px;pointer-events:none;transition:left .15s,top .15s}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>span{flex:0 0 100%;font-weight:600}
+.row button{flex:1 1 0;padding-inline:6px}
+#play{background:var(--hot);border-color:var(--hot);color:var(--onhot);font-weight:600;flex:1.3 1 0}
+.side{display:grid;gap:16px;align-content:start}
+#lvl{flex:0 0 100%;height:6px;border-radius:3px;background:var(--panel);overflow:hidden}#lvl i{display:block;height:100%;background:var(--hot);transform-origin:left;transform:scaleX(0)}#snd{flex:0 0 100%;font-size:14px;color:var(--soft)}#snd:empty{display:none}
+#scope{background:var(--panel);border-radius:5px;padding:10px 14px}
+#scope div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#nm{font-weight:600}#mt{font:600 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#scope svg{display:block;width:100%;height:92px;overflow:visible}#scope small{font-size:14px;color:var(--soft)}
+@media(min-width:880px){.top{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start}.top header{grid-column:2}#wrap{grid-column:1;grid-row:1/3}.side{grid-column:2}}
+</style>
+<main><section class="band"><div class="in top">
+<header><small>Holographic Memory Engine · Sound demo</small><h1>Scratch the Plate</h1><p>Press Play, then tap a tile to pick a sound. Drag across the plate to erase cells. Listen to what the surviving cells can rebuild.</p></header>
+<div id="wrap" role="img" aria-label="Iridescent metal plate holding nine waveforms in a three by three grid"><canvas id="plate"></canvas><div id="sel"></div></div>
+<div class="side">
+<div class="row"><button id="play" disabled>Play</button><button id="arp" aria-pressed="true">This sound</button><button id="walk" aria-pressed="false">Walk all nine</button><i id="lvl" aria-hidden="true"><i></i></i><small id="snd" role="status"></small></div>
+<div id="scope"><div><span id="nm">Loading the plate…</span><span id="mt"></span></div><svg id="wv" aria-hidden="true"></svg><small id="cap">Grey is the stored wave, orange is the one rebuilt from the plate.</small></div>
+<div class="row" id="dmg"><span>Random damage</span></div>
+<div class="row" id="pack"><span>Pack the waves</span></div>
+</div></div></section>
+<style>
+#nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+#nine button{display:grid;gap:4px;text-align:left;padding:10px;align-content:space-between}
+#nine svg{width:100%;height:34px;display:block;overflow:visible}#nine b{font-weight:600;font-variant-numeric:tabular-nums}
+#nine div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:15px}
+#nine path{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.kit{background:var(--panel)}.kit button[aria-pressed=false]{background:var(--bg)}
+</style>
+<section class="band kit"><div class="in"><h2>All nine, as they sound now</h2><div id="nine"></div></div></section>
+<style>
+.why{display:grid;gap:28px 48px}.why article{display:grid;gap:10px;align-content:start}
+table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums}th{font-weight:500;font-size:14px;text-align:left}td{text-align:center;padding:12px 2px;border-radius:3px;font-weight:600;font-size:15px}thead th{text-align:center}thead th:first-child{text-align:left}
+.why small{font-size:14px;color:var(--soft)}
+@media(min-width:880px){.why{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band"><div class="in why">
+<article><h2>What survives 90% damage?</h2>
+<div style="overflow-x:auto"><table id="tb" aria-label="Mean waveform match by packing and random damage"><thead><tr><th>Destroyed</th><th>0%</th><th>50%</th><th>80%</th><th>90%</th><th>95%</th><th>98%</th></tr></thead><tbody></tbody></table></div>
+<small>Mean waveform match (%), rounded. Each row uses nine intact waves at 0% and 40 random masks per damage level after that. Hand-drawn scratches can erase a whole row or tile and give a different result. Two of the untouched waves already match each other at 93%, so a score in the low nineties is not proof of a clean recovery.</small></article>
+<article><h2>Why it survives</h2>
+<p>Each wave is 64 samples, but it is written across a 64 × 64 tile. Every cell holds one sample multiplied by another, so each sample is repeated along a whole row and a whole column. The reader solves for the one wave that fits the cells still standing.</p>
+<p>One tile uses 64 cells per input sample. A scattered 90% loss can leave enough of every row to rebuild a wave. Overlapping tiles mix neighbouring waves even before you scratch them.</p></article>
+<article><h2>What the memory engine does here</h2>
+<p>HME 3.1.0 wrote the plates. With the taper off, its Fourier steps leave the product grid described here. The largest absolute difference in this example was below 10⁻¹⁶.</p>
+<p>The engine normally identifies items from a separate list of saved records. This page ignores that list. The reader was written for this page, and it is told where each tile sits and which cells are blank.</p></article>
+<article><h2>Try this</h2>
+<p>Punch out 90%, then press Play. Now scratch away what’s left of one tile and hear how few cells it needs before the sound breaks. Then heal it, switch to Crammed and walk all nine.</p>
+<small>Plates generated with <a href="https://github.com/donaldtuttle/HME/tree/ef3a262f0587c447dfc82a4a7e750817d6804f0e">HME 3.1.0 · ef3a262</a>. The engine runs separately. <a href="https://github.com/donaldtuttle/HME/tree/main/demos/scratch-the-plate">Source and measurements</a> · <a href="https://github.com/donaldtuttle/HME/blob/main/LICENSE">Non-commercial evaluation license</a></small></article>
+</div></section></main>
+<script>
+{
+const $=i=>document.getElementById(i),N=64,S=192,C=S*S,TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let names=[],V=[],plates=[],F=new Float32Array(C),pk=0,sel=0,M=new Uint8Array(C).fill(1),U=[],Q=[],walk=false,dmg=0,dirty=true,lx=.2,ly=.3;
+const press=(a,on)=>a.forEach((b,i)=>b.setAttribute('aria-pressed',i===on));
+
+/* Reader: fits one wave to a 64x64 tile from surviving cells only. A clean cell (a,b) is v[a]*v[-b]. */
+function read(cx,cy){
+  const x0=cx-32,y0=cy-32,A=new Float64Array(N*N),K=new Uint8Array(N*N),en=new Float64Array(N),ct=new Float64Array(N);
+  for(let a=0;a<N;a++)for(let b=0;b<N;b++){const s=(x0+a)*S+y0+b;if(M[s]){const c=(N-b)%N;A[a*N+c]+=F[s];K[a*N+c]++;if(c!==a){A[c*N+a]+=F[s];K[c*N+a]++}}}
+  for(let i=0;i<N*N;i++)if(K[i]){A[i]/=K[i];K[i]=1;const a=i/N|0;en[a]+=A[i]*A[i];ct[a]++}
+  let x=new Float64Array(N),y=new Float64Array(N),best=null,bs=-1;
+  const unit=v=>{let q=0;for(const z of v)q+=z*z;q=Math.sqrt(q);if(q>0)for(let i=0;i<N;i++)v[i]/=q;return q};
+  const fit=x=>{let v=Float64Array.from(x);unit(v);
+    for(let k=0;k<40;k++){for(let a=0;a<N;a++){let n=0,d=1e-9;for(let b=0,i=a*N;b<N;b++,i++)if(K[i]){n+=A[i]*v[b];d+=v[b]*v[b]}y[a]=n/d}unit(y);[v,y]=[y,v]}
+    let n=0,d=1e-15;for(let a=0,i=0;a<N;a++)for(let b=0;b<N;b++,i++)if(K[i]){const p=v[a]*v[b];n+=A[i]*p;d+=p*p}
+    const s=n>0?n*n/d:0;if(s>bs){bs=s;best=Float64Array.from(v)}};
+  /* start 1: dominant direction of the tile with blanks as zero */
+  let r=0;for(let a=1;a<N;a++)if(en[a]>en[r])r=a;
+  for(let b=0;b<N;b++)x[b]=A[r*N+b]+1e-9;
+  for(let k=0;k<20;k++){y.fill(0);for(let a=0,i=0;a<N;a++)for(let b=0;b<N;b++,i++)y[a]+=A[i]*x[b];unit(y);[x,y]=[y,x]}
+  fit(x);
+  /* start 2: carry signs from the strongest row outward along the strongest cells */
+  const sg=new Float64Array(N),w=new Float64Array(N),fr=new Int32Array(N).fill(-1);sg[r]=1;
+  for(let k=0,a=r;a>=0&&k<N;k++){for(let b=0;b<N;b++){const z=Math.abs(A[a*N+b]);if(!sg[b]&&z>w[b]){w[b]=z;fr[b]=a}}let m=-1;for(let b=0;b<N;b++)if(!sg[b]&&fr[b]>=0&&(m<0||w[b]>w[m]))m=b;if(m>=0)sg[m]=sg[fr[m]]*Math.sign(A[fr[m]*N+m]);a=m}
+  for(let b=0;b<N;b++)x[b]=sg[b]*Math.sqrt(en[b]/(ct[b]||1));
+  fit(x);
+  return best;
+}
+function decode(){
+  plates[pk].pos.forEach(([x,y],i)=>{const u=read(x,y);let d=0;for(let a=0;a<N;a++)d+=u[a]*V[i][a];if(d<0)for(let a=0;a<N;a++)u[a]=-u[a];U[i]=u;Q[i]=Math.abs(d)});
+  waves=[];show();if($('play').disabled)controlsReady(true);$('wrap').dataset.q=Q.join();
+}
+const pct=q=>q>=.9995?'100%':(q*100).toFixed(1)+'%';
+const path=(v,w,h)=>{let m=.32;return 'M'+Array.from(v,(y,i)=>(i/(N-1)*w).toFixed(1)+' '+(h/2-Math.max(-1,Math.min(1,y/m))*h*.47).toFixed(1)).join('L')};
+function show(){
+  $('nm').textContent=names[sel];$('mt').textContent=pct(Q[sel])+' match';
+  const s=$('wv'),w=Math.max(1,s.clientWidth),h=92;s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  s.innerHTML=`<path d="${path(V[sel],w,h)}" fill="none" stroke="var(--line)" stroke-width="6" stroke-linejoin="round"/><path d="${path(U[sel],w,h)}" fill="none" stroke="var(--hot)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  [...$('nine').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===sel);b.querySelector('path').setAttribute('d',path(U[i],100,34));b.querySelector('b').textContent=pct(Q[i])});
+  const [x,y]=plates[pk].pos[sel];$('sel').style.left=(y-32)/S*100+'%';$('sel').style.top=(x-32)/S*100+'%';
+}
+
+/* Plate renderer */
+const cv=$('plate'),gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
+const tex=new Uint8Array(C*4);let prog,uT,uR,uL;
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(prog,o)};
+  prog=gl.createProgram();
+  sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}');
+  sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 R;uniform vec2 L;
+  vec4 tx(vec2 p){p=p*192.+.5;vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(T,(i+f-.5)/192.);}
+  float box(vec2 p,vec2 c,vec2 s,float e){vec2 d=abs(p-c)-s;return 1.-smoothstep(-e,e,max(d.x,d.y));}
+  float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float env(vec3 r,float e){vec2 q=r.xy/(.55+max(r.z,0.))+L;
+    return .10+.16*smoothstep(-1.2,1.2,q.y)+1.5*box(q,vec2(-.42,.5),vec2(.30,.42),e)+.95*box(q,vec2(.62,.1),vec2(.13,.8),e)+.55*box(q,vec2(-.1,-.85),vec2(.8,.12),e);}
+  void main(){
+    float e=1./192.;vec4 c=tx(v);float h=c.r-.5,m=c.g;
+    vec2 g=vec2(tx(v+vec2(e,0.)).r-tx(v-vec2(e,0.)).r,tx(v+vec2(0.,e)).r-tx(v-vec2(0.,e)).r);
+    vec2 k=vec2(tx(v+vec2(e*.7,0.)).g-tx(v-vec2(e*.7,0.)).g,tx(v+vec2(0.,e*.7)).g-tx(v-vec2(0.,e*.7)).g);
+    float br=h1(vec2(floor(v.y*R.y*.5),3.))-.5;
+    vec3 n=normalize(vec3(-g.x*1.15-k.x*.9,g.y*1.15+k.y*.9+br*.02,1.));
+    vec3 V=normalize(vec3((.5-v.x)*1.9,(v.y-.5)*1.9,1.5));vec3 r=reflect(-V,n);float nv=max(dot(n,V),0.);
+    float d=330.+430.*h+60.*(v.x-v.y),ct=sqrt(1.-(1.-nv*nv)/2.1);
+    vec3 ph=6.28318*2.*1.45*d*ct/vec3(640.,540.,450.);
+    vec3 film=.5-.5*cos(ph);
+    float E=env(r,.16),fr=.35+.65*pow(1.-nv,5.);
+    vec3 met=mix(vec3(.60,.61,.62),film*vec3(1.10,.98,1.05),.55);
+    vec3 a=met*E*(1.2+fr*.3)+met*.07+pow(E*.62,3.)*vec3(.22);
+    float gr=h1(floor(v*R*.5));
+    vec3 raw=vec3(.050,.048,.046)*(1.+gr*.7)+env(r,.7)*vec3(.035);
+    vec3 o=mix(raw,a,smoothstep(.35,.65,m));
+    o=o/(1.+o*.28);o=pow(o,vec3(1./2.2));
+    gl_FragColor=vec4(o,1.);}`);
+  gl.linkProgram(prog);gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+  uR=gl.getUniformLocation(prog,'R');uL=gl.getUniformLocation(prog,'L');
+}
+function upload(){
+  for(let i=0;i<C;i++){const f=F[i],j=i*4;tex[j]=128+Math.sign(f)*Math.sqrt(Math.abs(f))*126;tex[j+1]=M[i]*255;tex[j+3]=255}
+  if(gl)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,S,S,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+  else{cv.width=cv.height=S;const g=cv.getContext('2d'),d=g.createImageData(S,S);for(let i=0;i<C;i++){const c=M[i]?tex[i*4]:20;d.data.set([c,c,c,255],i*4)}g.putImageData(d,0,0)}
+}
+function draw(t){
+  if(!gl)return;const w=Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2));if(cv.width!==w){cv.width=cv.height=w}
+  gl.viewport(0,0,w,w);gl.uniform2f(uR,w,w);gl.uniform2f(uL,lx+(calm?0:Math.sin(t/3100)*.42),ly+(calm?0:Math.cos(t/4300)*.26));gl.drawArrays(gl.TRIANGLES,0,3);
+}
+let seen=true;const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(cv);
+function frame(t){if(plates.length){if(dirty){dirty=false;upload();decode()}if(seen)draw(t);meter()}requestAnimationFrame(frame)}
+
+/* Damage */
+function holes(p){for(let i=0;i<C;i++)M[i]=Math.random()>=p?1:0;dirty=true}
+function scratch(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]))+1;for(let k=0;k<=n;k++){const r=a[0]+(b[0]-a[0])*k/n,c=a[1]+(b[1]-a[1])*k/n,q=4.2;for(let y=Math.max(0,Math.ceil(r-q));y<=Math.min(S-1,r+q);y++)for(let x=Math.max(0,Math.ceil(c-q));x<=Math.min(S-1,c+q);x++)if((y-r)**2+(x-c)**2<=q*q)M[y*S+x]=0}dirty=true}
+const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientY-b.top)/b.height*S,(e.clientX-b.left)/b.width*S]};
+let last=null,moved=false,st;const wrap=$('wrap');
+wrap.addEventListener('pointerdown',e=>{if(!e.isPrimary||!U.length)return;last=st=at(e);moved=false;wrap.setPointerCapture(e.pointerId)});
+wrap.addEventListener('pointermove',e=>{if(!e.isPrimary||!last)return;const p=at(e);if(!moved&&Math.hypot(p[0]-st[0],p[1]-st[1])<4)return;moved=true;scratch(last,p);last=p;press(dB,-1)});
+const up=e=>{if(!e.isPrimary)return;if(last&&!moved&&plates.length){let b=1e9;plates[pk].pos.forEach(([x,y],i)=>{const d=Math.hypot(x-last[0],y-last[1]);if(d<b){b=d;sel=i}});show()}last=null};
+wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',e=>{if(e.isPrimary)last=null});
+
+const mk=(host,l,f)=>{const a=l.map((t,i)=>{const b=document.createElement('button');b.id=host+i;b.textContent=t;b.onclick=()=>{press(a,i);f(i)};$(host).append(b);return b});return a};
+const lv=[0,.5,.9,.95,.98],dB=mk('dmg',['Heal','50%','90%','95%','98%'],i=>holes(lv[i]));press(dB,0);
+const pB=mk('pack',['Roomy','Overlapping','Crammed'],i=>{pk=i;F=plates[i].F;dirty=true});press(pB,0);
+function controlsReady(ready){
+  for(const button of [$('play'),$('arp'),$('walk'),...dB,...pB])button.disabled=!ready;
+}
+controlsReady(false);
+
+/* Sound: every note uses the wave currently rebuilt from the plate. */
+let ac,out,an,buf,mute,on=false,step=0,next=0,timer,waves=[];
+const notes=[0,12,7,15,10,12,3,19,0,14,7,15,10,22,12,7];
+function wave(i){if(waves[i])return waves[i];const H=32,re=new Float32Array(H),im=new Float32Array(H),u=U[i];for(let k=1;k<H;k++){let a=0,b=0;for(let n=0;n<N;n++){a+=u[n]*Math.cos(TAU*k*n/N);b+=u[n]*Math.sin(TAU*k*n/N)}re[k]=a*2/N;im[k]=b*2/N}return waves[i]=ac.createPeriodicWave(re,im,{disableNormalization:true})}
+function note(t,i,semi,len){
+  if(!U[i].some(x=>x))return;const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.setPeriodicWave(wave(i));o.frequency.value=110*2**(semi/12);
+  f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(1100,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.5,t+.006);g.gain.exponentialRampToValueAtTime(.01,t+len);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+len+.02);
+}
+function silence(){const n=8000,d=new DataView(new ArrayBuffer(44+n*2)),t=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));t(0,'RIFF');d.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);t(36,'data');d.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([d.buffer],{type:'audio/wav'}))}
+let lv0=0;function meter(){if(!an)return;let p=0;if(on){an.getFloatTimeDomainData(buf);for(const x of buf)p=Math.max(p,Math.abs(x))}lv0=Math.max(p,lv0*.88);$('lvl').firstChild.style.transform=`scaleX(${Math.min(1,lv0*1.6).toFixed(3)})`;$('lvl').dataset.p=p.toFixed(3)}
+function tick(){
+  // Skip missed beats when a background tab resumes instead of playing a backlog.
+  const now=ac.currentTime;
+  if(next<now){const missed=Math.ceil((now-next)/.128);step+=missed;next+=missed*.128}
+  while(next<now+.12){note(next,walk?step%9:sel,notes[step%16],.3);if(step%8===0)note(next,walk?step%9:sel,-12,.9);step++;next+=.128}}
+$('play').onclick=()=>{
+  if(!plates.length||!U.length)return;
+  if(!(window.AudioContext||window.webkitAudioContext)){$('snd').textContent='This browser does not support Web Audio.';return}
+  /* iOS mutes Web Audio with the silent switch unless the page counts as media playback. */
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!mute){mute=new Audio(silence());mute.loop=true;mute.setAttribute('playsinline','')}
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor(),d=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();out=ac.createGain();out.gain.value=.5;d.delayTime.value=.384;fb.gain.value=.36;wet.gain.value=.3;out.connect(c);out.connect(d);d.connect(fb).connect(d);d.connect(wet).connect(c);an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);c.connect(an);an.connect(ac.destination)}
+  on=!on;$('play').textContent=on?'Stop':'Play';clearInterval(timer);
+  if(!on){mute.pause();$('snd').textContent='';return}
+  mute.play().catch(()=>{});
+  const go=()=>{if(!on)return;clearInterval(timer);step=0;next=ac.currentTime+.06;timer=setInterval(tick,30);$('snd').textContent='If the bar moves but you hear nothing, check the volume and where your phone is sending audio.'};
+  ac.resume().then(go,()=>{});
+  setTimeout(()=>{if(on&&ac.state!=='running'){on=false;clearInterval(timer);mute.pause();$('play').textContent='Play';$('snd').textContent='The browser held the sound back. Tap Play again.'}},900);
+};
+const mode=w=>{walk=w;press([$('arp'),$('walk')],w?1:0)};$('arp').onclick=()=>mode(false);$('walk').onclick=()=>mode(true);
+
+fetch('plates.json').then(r=>r.json()).then(([m,...p])=>{
+  names=m.names;V=m.v.map(x=>Float64Array.from(x));
+  p.forEach(q=>{const b=atob(q.f),d=new DataView(new ArrayBuffer(b.length));for(let i=0;i<b.length;i++)d.setUint8(i,b.charCodeAt(i));q.F=Float32Array.from({length:C},(_,i)=>d.getInt16(i*2,true)/32767)});
+  names.forEach((n,i)=>{const b=document.createElement('button');b.id='w'+i;b.innerHTML='<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path/></svg><div><span></span><b></b></div>';b.querySelector('span').textContent=n;b.onclick=()=>{sel=i;if(U.length)show()};$('nine').append(b)});
+  $('tb').tBodies[0].append(...p.map(q=>{const r=document.createElement('tr'),h=document.createElement('th');h.textContent=q.name;r.append(h,...q.mean_match.map(x=>{const c=document.createElement('td'),s=Math.round(Math.max(0,x)**2.2*100);c.textContent=x>=.9995?'100':(x*100).toFixed(x>.99?1:0);c.style.cssText=`background:color-mix(in srgb,var(--hot) ${s}%,var(--panel));color:${s>55?'var(--onhot)':'var(--ink)'}`;return c}));return r}));
+  F=p[0].F;plates=p;dirty=true;
+}).catch(()=>{$('nm').textContent='The plate data didn’t load. Reload to try again.'});
+window.addEventListener('pagehide',()=>{if(on)$('play').click()});
+const ro=new ResizeObserver(()=>{if(U.length)show()});ro.observe($('wv'));
+requestAnimationFrame(frame);
+}
+</script></body></html>
